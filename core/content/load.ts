@@ -20,8 +20,16 @@ import {
   type LandscapeImage,
   type Place,
   type PageId,
+  type MirrorBlock,
 } from "./schemas.ts";
 import { isCollectionEnabled, isNoticeLive } from "../gate/visibility.ts";
+import {
+  buildMirrorNav,
+  isMirrorChrome,
+  normalizeMirrorPath,
+  sortMirrorPages,
+  type MirrorNavItem,
+} from "./mirror.ts";
 import {
   buildDocumentView,
   buildNoticeIndex,
@@ -265,5 +273,56 @@ export async function getIllustrations(): Promise<Partial<Record<IllustrationSlo
 export async function getPricing(): Promise<PricingView | null> {
   return buildPricingView(parseOrThrow("pricing.json", Pricing, data.pricing));
 }
+
+// ---------------------------------------------------------------------------
+// Copied (mirror) sites, template-contract §11
+// ---------------------------------------------------------------------------
+
+/** A published mirror page with its route param (Astro rest param: undefined for "/"). */
+export interface LoadedMirrorPage {
+  entry: CollectionEntry<"mirror">;
+  /** Normalised path with a trailing slash ("/", "/kontakty/"). */
+  href: string;
+  /** getStaticPaths param for src/pages/[...path].astro ("kontakty", undefined for home). */
+  param: string | undefined;
+}
+
+/** Published mirror pages, home first, then by path. */
+export async function getMirrorPages(): Promise<LoadedMirrorPage[]> {
+  const entries = (await getCollection("mirror")).filter(
+    (entry) => entry.data.published && !isMirrorChrome(entry),
+  );
+  return sortMirrorPages(entries).map((entry) => {
+    const href = normalizeMirrorPath(entry.data.path);
+    let param: string | undefined;
+    if (href !== "/") {
+      param = href.replace(/^\/|\/$/g, "");
+    }
+    return { entry, href, param };
+  });
+}
+
+/** The site menu from the published mirror pages' `nav` fields. */
+export async function getMirrorNav(): Promise<MirrorNavItem[]> {
+  const entries = (await getCollection("mirror")).filter((entry) => entry.data.published);
+  return buildMirrorNav(entries);
+}
+
+/**
+ * The blocks of the copied header and footer (the mirror entry with layout "chrome"), or [] when
+ * the site has none. Templates find their parts by block anchor ("menu", "footer", …).
+ */
+export async function getMirrorChrome(): Promise<MirrorBlock[]> {
+  const chrome = (await getCollection("mirror")).find(
+    (entry) => entry.data.published && isMirrorChrome(entry),
+  );
+  if (chrome === undefined) {
+    return [];
+  }
+  return chrome.data.blocks;
+}
+
+export { renderText } from "../markdown/render-text.ts";
+export { MIRROR_CHROME_LAYOUT, normalizeMirrorPath, type MirrorNavItem } from "./mirror.ts";
 
 export { render };

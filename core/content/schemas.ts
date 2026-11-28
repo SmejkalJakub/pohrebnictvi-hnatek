@@ -53,6 +53,12 @@ export const ImageRef = z
      * recorded (content written before the CMS); the confirmation then applies to `file`.
      */
     rightsConfirmedFor: optionalText(300),
+    /**
+     * Where this photo lives on the client's old website (mirror sites, template-contract §11).
+     * Recorded while the image is still a placeholder, so `npm run mirror:media` can fetch the
+     * original later. Informational for every other site.
+     */
+    originalUrl: z.string().trim().max(1000, "Maximálně 1000 znaků.").optional(),
     focus: z.preprocess(
       emptyToUndefined,
       z.enum(["center", "top", "bottom", "left", "right"]).default("center"),
@@ -362,6 +368,105 @@ export const Page = z.object({
   placeholder: z.boolean().default(false),
 });
 export type Page = z.infer<typeof Page>;
+
+// ---------------------------------------------------------------------------
+// Mirror pages: a copy of an existing website (template-contract §11, content-contract §6.21)
+// ---------------------------------------------------------------------------
+
+/**
+ * Block kinds a mirror page is built from. The copy template decides how each looks; `variant`
+ * lets it render the same kind in the old site's different styles (for example a dark box).
+ */
+export const MIRROR_BLOCK_TYPES = [
+  "hero", // the page opening: heading, text, image
+  "quote", // a highlighted sentence or band
+  "prose", // a run of Markdown text with an optional heading
+  "accordion", // items that open and close (title + Markdown text)
+  "cards", // linked or plain cards (title, text, image, href)
+  "gallery", // images with optional captions (items[].image, items[].title)
+  "feature-list", // short items with an icon id (title, text, icon)
+  "figure", // one image with a caption
+  "contact", // the site's contact facts, rendered by the template from the site singletons
+  "links", // a list of links (items[].title + href)
+  "map-link", // a link to a map service instead of an embedded map (no third-party embeds)
+] as const;
+export type MirrorBlockType = (typeof MIRROR_BLOCK_TYPES)[number];
+
+/** One item of a block. Flat and CMS-shaped: each block kind uses the fields it needs. */
+export const MirrorItem = z.object({
+  title: optionalText(300),
+  /** Restricted Markdown (paragraphs, lists, **bold**, *italic*, links, ## headings). */
+  text: z.preprocess(emptyToEmptyString, z.string().max(8000, "Maximálně 8000 znaků.")),
+  href: optionalText(1000),
+  image: OptionalImage,
+  /** A short label: a product code ("PA 2097"), a price, a date. */
+  label: optionalText(120),
+  /** An icon id the copy template knows (for example "phone", "id-card", "clock"). */
+  icon: optionalText(40),
+});
+export type MirrorItem = z.infer<typeof MirrorItem>;
+
+export const MirrorBlock = z.object({
+  type: z.enum(MIRROR_BLOCK_TYPES),
+  /** Anchor id for in-page links (ASCII slug). */
+  anchor: nullable(Id).default(null),
+  /** A look the copy template declares for this kind ("dark", "boxed", "three-columns", …). */
+  variant: optionalText(40),
+  heading: optionalText(300),
+  subheading: optionalText(600),
+  text: z.preprocess(emptyToEmptyString, z.string().max(20000, "Maximálně 20000 znaků.")),
+  image: OptionalImage,
+  items: z.preprocess(emptyToEmptyArray, z.array(MirrorItem)),
+});
+export type MirrorBlock = z.infer<typeof MirrorBlock>;
+
+/** An old URL path: "/", "/kontakty/", "/obradni-sine/strasnice-detail-37". Checked by G-100. */
+const MirrorPathString = z
+  .string()
+  .trim()
+  .min(1, "Pole nesmí být prázdné.")
+  .max(300, "Maximálně 300 znaků.")
+  .refine((value) => value.startsWith("/"), "Cesta musí začínat lomítkem /.");
+
+export const MirrorNav = z.object({
+  label: text(80),
+  /** The path of the parent page (a dropdown), or null for a top-level item. */
+  parent: nullable(MirrorPathString).default(null),
+  order: Order,
+});
+export type MirrorNav = z.infer<typeof MirrorNav>;
+
+export const MirrorPage = z.object({
+  /** The page's address on the old website, kept as it was. */
+  path: MirrorPathString,
+  /** Other old addresses of the same page; each gets a redirect to `path`. */
+  aliases: z.preprocess(emptyToEmptyArray, z.array(MirrorPathString)),
+  title: text(200),
+  metaTitle: optionalText(120),
+  metaDescription: optionalText(320),
+  /** A page layout the copy template declares in `mirrorLayouts`. */
+  layout: Id,
+  /** Position in the site menu, or null for a page that is not in the menu. */
+  nav: nullable(MirrorNav).default(null),
+  blocks: z.preprocess(emptyToEmptyArray, z.array(MirrorBlock)),
+  published: z.boolean().default(true),
+  placeholder: z.boolean().default(false),
+});
+export type MirrorPage = z.infer<typeof MirrorPage>;
+
+function emptyToEmptyString(value: unknown): unknown {
+  if (value === undefined || value === null) {
+    return "";
+  }
+  return value;
+}
+
+function emptyToEmptyArray(value: unknown): unknown {
+  if (value === undefined || value === null || value === "") {
+    return [];
+  }
+  return value;
+}
 
 // ---------------------------------------------------------------------------
 // §6.7–§6.10 Collections
@@ -931,6 +1036,7 @@ export const COLLECTION_SCHEMAS = {
   people: Person,
   faq: Faq,
   documents: DocumentEntry,
+  mirror: MirrorPage,
 } as const;
 export type CollectionName = keyof typeof COLLECTION_SCHEMAS;
 export const COLLECTION_NAMES = Object.keys(COLLECTION_SCHEMAS) as CollectionName[];

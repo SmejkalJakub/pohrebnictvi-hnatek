@@ -3,7 +3,7 @@
  *   export { collections } from "@core/content/collections.ts";
  * Every collection is always defined, so Astro generates entry types for all of them and
  * `getCollection("documents")` type-checks on every site. A collection whose directory does not exist
- * (e.g. articles for Hnátek, or notices, people, faq and documents on a site without those features)
+ * (e.g. articles while no template renders them, or notices, people, faq and documents on a site without those features)
  * gets an empty loader instead of glob(), which would warn about the missing directory on every build.
  */
 import { existsSync } from "node:fs";
@@ -17,6 +17,7 @@ import {
   Faq,
   FlowerArrangement,
   Guidance,
+  MirrorPage,
   Notice,
   Page,
   Person,
@@ -55,4 +56,6 @@ export const collections = {
   people: defineCollection({ loader: markdownIn("people"), schema: Person }),
   faq: defineCollection({ loader: markdownIn("faq"), schema: Faq }),
   documents: defineCollection({ loader: markdownIn("documents"), schema: DocumentEntry }),
+  // Pages of a copied website (template-contract §11); empty on every designed site.
+  mirror: defineCollection({ loader: markdownIn("mirror"), schema: MirrorPage }),
 };

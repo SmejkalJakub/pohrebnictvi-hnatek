@@ -27,12 +27,15 @@ function stripInlineCode(line: string): string {
   return line.replace(/`[^`]*`/g, "");
 }
 
-export function checkMarkdownBody(body: string): BodyIssue[] {
+/**
+ * @param contextLevel the heading level the text sits under: 1 for a page body (the H1 comes from
+ * the title field, so the first body heading must be H2); 2 for a text under a section's H2.
+ */
+export function checkMarkdownBody(body: string, contextLevel = 1): BodyIssue[] {
   const issues: BodyIssue[] = [];
   const lines = body.split(/\r?\n/);
   let inFence = false;
-  // The page H1 comes from the title field, so the first body heading must be H2.
-  let previousLevel = 1;
+  let previousLevel = contextLevel;
 
   lines.forEach((rawLine, index) => {
     const lineNumber = index + 1;

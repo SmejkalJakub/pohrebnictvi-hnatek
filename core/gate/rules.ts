@@ -13,6 +13,15 @@ import { PLACEHOLDER_SITE_URL } from "../content/config.ts";
 import { resolveBuildDate } from "../content/build-date.ts";
 import { hasRecordedConsent, personConsentKey } from "../content/provenance.ts";
 import { REQUIRED_PAGE_IDS, type ImageRef, type PageId } from "../content/schemas.ts";
+import { SITE_ICON_FILES } from "../media/site-icons.ts";
+import {
+  isMirrorChrome,
+  mirrorPageImages,
+  mirrorPageLinks,
+  mirrorPageTexts,
+  mirrorPathProblem,
+  normalizeMirrorPath,
+} from "../content/mirror.ts";
 import type { ContentEntry, SchemaProblem, ValidatedContent } from "../content/snapshot.ts";
 import {
   FEATURE_PAGES,
@@ -110,6 +119,20 @@ export const RULES = {
     production: "warning",
   },
   "G-091": { title: "Brand mark file exists", prototype: "error", production: "error" },
+  // Copied (mirror) sites, template-contract §11.
+  "G-100": { title: "Mirror page paths are servable and unique", prototype: "error", production: "error" },
+  "G-101": { title: "Mirror menu parents exist", prototype: "error", production: "error" },
+  "G-102": {
+    title: "Mirror internal links point to a copied page",
+    prototype: "warning",
+    production: "warning",
+  },
+  "G-103": {
+    title: "Phone numbers in copied text (shown as plain text, not as links)",
+    prototype: "warning",
+    production: "warning",
+  },
+  "G-104": { title: "Copied site has a favicon", prototype: "warning", production: "error" },
 } as const satisfies Record<string, { title: string; prototype: Level; production: Level }>;
 
 export type RuleId = keyof typeof RULES;
@@ -194,6 +217,21 @@ export function collectPublishedImages(content: ValidatedContent, buildDate?: st
   }
   if (content.config.features.illustrations) {
     uses.push(...illustrationImageUses(content));
+  }
+  uses.push(...mirrorImageUses(content, true));
+  return uses;
+}
+
+/** Images of mirror pages (all of them, or only the published ones). */
+function mirrorImageUses(content: ValidatedContent, publishedOnly: boolean): ImageUse[] {
+  const uses: ImageUse[] = [];
+  for (const page of content.mirror) {
+    if (publishedOnly && !page.data.published) {
+      continue;
+    }
+    for (const use of mirrorPageImages(page.data.blocks)) {
+      uses.push({ file: page.file, path: use.path, image: use.image });
+    }
   }
   return uses;
 }
@@ -332,7 +370,12 @@ function isPlaceholderDomain(siteUrl: string): boolean {
 
 function checkStructure(content: ValidatedContent, out: Candidate[]): void {
   const present = new Set(content.pages.map((page) => page.id));
-  for (const id of REQUIRED_PAGE_IDS) {
+  // A copied site has the old website's pages instead of the core page set (template-contract §11).
+  let requiredPages: readonly PageId[] = REQUIRED_PAGE_IDS;
+  if (content.config.mirror !== null) {
+    requiredPages = [];
+  }
+  for (const id of requiredPages) {
     if (!present.has(id)) {
       out.push({
         rule: "G-002",
@@ -540,6 +583,7 @@ function collectAllImages(content: ValidatedContent): ImageUse[] {
   uses.push(...landscapeImageUses(content));
   uses.push(...placeImageUses(content));
   uses.push(...illustrationImageUses(content));
+  uses.push(...mirrorImageUses(content, false));
   return uses;
 }
 
@@ -693,11 +737,158 @@ function checkBodies(content: ValidatedContent, out: Candidate[]): void {
       });
     }
   }
+  // Copied pages: the same restricted format, but a phone number quoted from the old website is
+  // only a warning (G-103); the template shows it as plain text, never as a tel: link.
+  for (const page of content.mirror) {
+    const texts = [{ path: "body", text: page.body, headingLevel: 1 }, ...mirrorPageTexts(page.data.blocks)];
+    for (const use of texts) {
+      for (const issue of checkMarkdownBody(use.text, use.headingLevel)) {
+        let rule = bodyRule(issue.kind);
+        if (rule === "G-030") {
+          rule = "G-103";
+        }
+        out.push({
+          rule,
+          file: page.file,
+          path: `${use.path}:${issue.line}`,
+          cs: issue.message,
+          en: `Restricted Markdown violation (${issue.kind}) in ${use.path}, line ${issue.line}.`,
+        });
+      }
+    }
+  }
+}
+
+/** G-100 paths, G-101 menu parents, G-102 internal links (copied sites, template-contract §11). */
+function checkMirror(content: ValidatedContent, out: Candidate[]): void {
+  if (content.mirror.length === 0) {
+    return;
+  }
+  const owners = new Map<string, string>();
+  const claim = (raw: string, file: string, path: string): void => {
+    const problem = mirrorPathProblem(raw);
+    if (problem !== null) {
+      out.push({
+        rule: "G-100",
+        file,
+        path,
+        cs: problem,
+        en: `Path "${raw}" cannot be served by a static build.`,
+      });
+      return;
+    }
+    const normalized = normalizeMirrorPath(raw);
+    const owner = owners.get(normalized);
+    if (owner !== undefined && owner !== file) {
+      out.push({
+        rule: "G-100",
+        file,
+        path,
+        cs: `Adresu ${normalized} už používá ${owner}.`,
+        en: `Path ${normalized} is already used by ${owner}.`,
+      });
+      return;
+    }
+    owners.set(normalized, file);
+  };
+  const pages = content.mirror.filter((page) => !isMirrorChrome(page));
+  for (const page of pages) {
+    claim(page.data.path, page.file, "path");
+  }
+  for (const page of pages) {
+    page.data.aliases.forEach((alias, index) => {
+      if (normalizeMirrorPath(alias) === normalizeMirrorPath(page.data.path)) {
+        return;
+      }
+      claim(alias, page.file, `aliases.${index}`);
+    });
+  }
+  if (
+    content.config.mirror !== null &&
+    !content.publicFiles.includes(SITE_ICON_FILES.ico) &&
+    !content.publicFiles.includes(SITE_ICON_FILES.svg)
+  ) {
+    out.push({
+      rule: "G-104",
+      file: "public/",
+      path: SITE_ICON_FILES.ico,
+      cs: "Kopie webu nemá ikonu (favicon). Vytvořte ji z ikony na značkovém manuálu: npm run brand:icons.",
+      en: "The copied site has no favicon; generate one from the brand board's icon with npm run brand:icons.",
+    });
+  }
+  if (content.config.mirror !== null && !owners.has("/")) {
+    out.push({
+      rule: "G-100",
+      file: "src/content/mirror/",
+      path: "",
+      cs: "Kopie webu potřebuje úvodní stránku s cestou /.",
+      en: "A copied site needs a page with path /.",
+    });
+  }
+  const pagePaths = new Set(pages.map((page) => normalizeMirrorPath(page.data.path)));
+  for (const page of content.mirror) {
+    const parent = page.data.nav?.parent ?? null;
+    if (parent !== null && !pagePaths.has(normalizeMirrorPath(parent))) {
+      out.push({
+        rule: "G-101",
+        file: page.file,
+        path: "nav.parent",
+        cs: `Nadřazená stránka ${parent} v kopii webu neexistuje.`,
+        en: `Menu parent ${parent} is not a copied page.`,
+      });
+    }
+    for (const link of mirrorPageLinks(page.data.blocks)) {
+      const target = normalizeMirrorPath(link.href.split("#")[0] ?? link.href);
+      if (!owners.has(target)) {
+        out.push({
+          rule: "G-102",
+          file: page.file,
+          path: link.path,
+          cs: `Odkaz ${link.href} nevede na žádnou zkopírovanou stránku.`,
+          en: `Internal link ${link.href} does not point to a copied page.`,
+        });
+      }
+    }
+  }
+}
+
+/** G-005 for copied sites: every page's layout must be one the copy template declares. */
+function checkMirrorLayouts(
+  content: ValidatedContent,
+  manifest: TemplateManifest | undefined,
+  out: Candidate[],
+): void {
+  if (manifest === undefined || manifest.kind !== "mirror") {
+    return;
+  }
+  const layouts = manifest.mirrorLayouts ?? [];
+  for (const page of content.mirror) {
+    if (!isMirrorChrome(page) && !layouts.includes(page.data.layout)) {
+      out.push({
+        rule: "G-005",
+        file: page.file,
+        path: "layout",
+        cs: `Šablona nezná rozvržení "${page.data.layout}" (zná: ${layouts.join(", ")}).`,
+        en: `The copy template does not declare layout "${page.data.layout}".`,
+      });
+    }
+  }
 }
 
 function checkPlaceholdersAndImages(content: ValidatedContent, buildDate: string, out: Candidate[]): void {
   for (const page of content.pages) {
     if (isPageEnabled(page.id, content) && page.data.placeholder) {
+      out.push({
+        rule: "G-031",
+        file: page.file,
+        path: "placeholder",
+        cs: "Stránka obsahuje zástupný text.",
+        en: "Page is placeholder content.",
+      });
+    }
+  }
+  for (const page of content.mirror) {
+    if (page.data.published && page.data.placeholder) {
       out.push({
         rule: "G-031",
         file: page.file,
@@ -942,6 +1133,8 @@ export function runGate(content: ValidatedContent, options: GateOptions): Findin
   checkPeople(content, candidates);
   checkBuildDate(content, candidates);
   checkBrand(content, candidates);
+  checkMirror(content, candidates);
+  checkMirrorLayouts(content, options.manifest, candidates);
 
   const findings: Finding[] = [];
   for (const candidate of candidates) {

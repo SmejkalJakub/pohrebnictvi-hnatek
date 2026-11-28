@@ -32,6 +32,7 @@ import {
   type PlaceSet,
   type IllustrationSet,
   type LegalInfo,
+  type MirrorPage,
   type Notice,
   type OfficeHours,
   type OptionalSingletonName,
@@ -45,6 +46,7 @@ import { readPeopleConsents, type PeopleConsents } from "./provenance.ts";
 import { sitePaths, type SitePaths } from "../paths.ts";
 import { isSupportedDocumentFile } from "../media/documents.ts";
 import { isSupportedMediaFile } from "../media/normalize.ts";
+import { sitePublicDir } from "../media/site-icons.ts";
 
 // ---------------------------------------------------------------------------
 // Raw snapshot (what is on disk)
@@ -73,6 +75,8 @@ export interface RawSnapshot {
   mediaFiles: string[];
   /** PDFs in src/assets/documents (documents collection and notice parte). */
   documentFiles: string[];
+  /** Files in the site's public/ folder (favicon, touch icon, manifest), served from the root. */
+  publicFiles: string[];
   articlesDirExists: boolean;
   /** approvals.json → people (consent records, G-074). */
   peopleConsents: PeopleConsents;
@@ -189,6 +193,11 @@ export async function readSiteSnapshot(root: string, options: SnapshotOptions = 
   if (existsSync(paths.documentsDir)) {
     documentFiles = (await readdir(paths.documentsDir)).filter(isSupportedDocumentFile).sort();
   }
+  let publicFiles: string[] = [];
+  const publicDir = sitePublicDir(paths.root);
+  if (existsSync(publicDir)) {
+    publicFiles = (await readdir(publicDir)).filter((name) => !name.startsWith(".")).sort();
+  }
   return {
     paths,
     config: await readConfig(paths),
@@ -197,6 +206,7 @@ export async function readSiteSnapshot(root: string, options: SnapshotOptions = 
     entries,
     mediaFiles,
     documentFiles,
+    publicFiles,
     articlesDirExists: existsSync(path.join(paths.contentDir, "articles")),
     peopleConsents: readPeopleConsents(paths),
   };
@@ -232,6 +242,8 @@ export interface ValidatedContent {
   people: ContentEntry<Person>[];
   faq: ContentEntry<Faq>[];
   documents: ContentEntry<DocumentEntry>[];
+  /** Pages of a copied website (src/content/mirror/, template-contract §11); empty otherwise. */
+  mirror: ContentEntry<MirrorPage>[];
   /** site/legal.json, or null when the site has none. */
   legal: LegalInfo | null;
   /** site/landscapes.json (photos for landscape bands), or null when the site has none. */
@@ -242,6 +254,8 @@ export interface ValidatedContent {
   illustrations: IllustrationSet | null;
   mediaFiles: string[];
   documentFiles: string[];
+  /** Files in the site's public/ folder (favicon, touch icon, manifest). */
+  publicFiles: string[];
   articlesDirExists: boolean;
   peopleConsents: PeopleConsents;
 }
@@ -331,6 +345,7 @@ export function validateSnapshot(raw: RawSnapshot): ValidationResult {
     people: [],
     faq: [],
     documents: [],
+    mirror: [],
   };
   for (const entry of raw.entries) {
     if (!ID_PATTERN.test(entry.id)) {
@@ -375,12 +390,14 @@ export function validateSnapshot(raw: RawSnapshot): ValidationResult {
       people: collections.people as ContentEntry<Person>[],
       faq: collections.faq as ContentEntry<Faq>[],
       documents: collections.documents as ContentEntry<DocumentEntry>[],
+      mirror: collections.mirror as ContentEntry<MirrorPage>[],
       legal,
       landscapes,
       places,
       illustrations,
       mediaFiles: raw.mediaFiles,
       documentFiles: raw.documentFiles,
+      publicFiles: raw.publicFiles,
       articlesDirExists: raw.articlesDirExists,
       peopleConsents: raw.peopleConsents,
     },

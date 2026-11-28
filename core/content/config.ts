@@ -64,9 +64,25 @@ export const SiteConfig = z
      * SITE_BUILD_DATE in the environment takes precedence.
      */
     pinnedBuildDate: nullable(IsoDate).default(null),
-    homepage: z.object({
-      sections: z.array(z.enum(HOMEPAGE_SECTIONS)).min(1),
-    }),
+    /**
+     * A copy of an existing website (template-contract §11): the template is a copy template
+     * (manifest kind "mirror") that renders src/content/mirror/. null = a designed template.
+     */
+    mirror: z
+      .object({
+        /** The old website that was copied. */
+        source: Url,
+        /** When its pages were captured (YYYY-MM-DD). */
+        capturedAt: IsoDate,
+      })
+      .nullable()
+      .default(null),
+    /** Homepage sections of a designed template. A mirror site has none (its home is a mirror page). */
+    homepage: z
+      .object({
+        sections: z.array(z.enum(HOMEPAGE_SECTIONS)).default([]),
+      })
+      .default({ sections: [] }),
     options: z.record(z.string(), z.string()).default({}),
     /**
      * The client's brand (template-contract §8a): colours, fonts and mark from the brand board.
@@ -75,6 +91,13 @@ export const SiteConfig = z
     brand: BrandProfile.nullable().default(null),
   })
   .superRefine((config, ctx) => {
+    if (config.mirror === null && config.homepage.sections.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["homepage", "sections"],
+        message: "Uveďte alespoň jednu sekci úvodní stránky.",
+      });
+    }
     const seen = new Set<string>();
     config.homepage.sections.forEach((section, index) => {
       if (seen.has(section)) {
@@ -129,6 +152,15 @@ export interface TemplateManifest {
   name: string;
   version: string;
   coreVersion: string;
+  /**
+   * "designed" (default): a template of this system, bound by the whole template contract.
+   * "mirror": a copy template that reproduces one existing website (template-contract §11). It
+   * renders src/content/mirror/ at the old URLs and is exempt from the core page set and the
+   * design-differentiation rules.
+   */
+  kind?: "designed" | "mirror";
+  /** Mirror templates only: the page layouts a mirror page may name in `layout`. */
+  mirrorLayouts?: readonly string[];
   supports: {
     articles: boolean;
     multipleLocations: boolean;
@@ -200,6 +232,19 @@ export function checkConfigAgainstManifest(config: SiteConfig, manifest: Templat
     issues.push({
       path: "template",
       message: `Config names template "${config.template}" but manifest is "${manifest.id}".`,
+    });
+  }
+  const isMirrorTemplate = manifest.kind === "mirror";
+  if (config.mirror !== null && !isMirrorTemplate) {
+    issues.push({
+      path: "mirror",
+      message: `A copied site (mirror) needs a copy template; "${manifest.id}" is a designed template.`,
+    });
+  }
+  if (config.mirror === null && isMirrorTemplate) {
+    issues.push({
+      path: "mirror",
+      message: `"${manifest.id}" is a copy template; set mirror.source and mirror.capturedAt in site.config.ts.`,
     });
   }
   for (const [name, value] of Object.entries(config.options)) {

@@ -13,7 +13,7 @@ vi.mock("astro:content", () => ({
 }));
 
 const REQUIRED = ["pages", "services", "guidance", "coffins", "flowers"] as const;
-const OPTIONAL = ["articles", "notices", "people", "faq", "documents"] as const;
+const OPTIONAL = ["articles", "notices", "people", "faq", "documents", "mirror"] as const;
 
 interface TestLoader {
   name: string;

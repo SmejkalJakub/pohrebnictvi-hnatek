@@ -6,7 +6,9 @@
  *  - serves the site's public/ folder (favicon, touch icon, manifest) from the site root,
  *  - writes robots.txt and, in production, sitemap.xml (without noindex notices),
  *  - copies published PDFs (documents, notice parte) to dist as they are and writes a printable
- *    QR code (qr.svg) next to every live notice; the dev server serves the same files.
+ *    QR code (qr.svg) next to every live notice; the dev server serves the same files,
+ *  - on a copied (mirror) site, writes a redirect page at every old alias address of a page
+ *    (template-contract §11); the dev server answers those addresses with a redirect.
  */
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
@@ -17,6 +19,7 @@ import { brandModuleSource } from "./brand/module.ts";
 import type { BrandProfile } from "./brand/profile.ts";
 import { resolveBuildDate } from "./content/build-date.ts";
 import type { TemplateManifest } from "./content/config.ts";
+import { mirrorRedirects, redirectHtml } from "./content/mirror.ts";
 import { noticeHref, noticeQrHref } from "./content/optional-views.ts";
 import { CONTACT_FORM } from "./forms/contact.ts";
 import { OPTIONAL_SINGLETON_NAMES, SINGLETON_NAMES } from "./content/schemas.ts";
@@ -45,6 +48,8 @@ interface StaticFiles {
   copies: Map<string, string>;
   /** URL path → generated SVG text. */
   generated: Map<string, string>;
+  /** Mirror sites: old alias path → the page's path (both with a trailing slash). */
+  redirects: Map<string, string>;
 }
 
 /**
@@ -75,7 +80,11 @@ function staticFilesOf(content: ValidatedContent, buildDate: string): StaticFile
       generated.set(noticeQrHref(notice.id), `${qrSvg(target, { title })}\n`);
     }
   }
-  return { copies, generated };
+  let redirects = new Map<string, string>();
+  if (content.config.mirror !== null) {
+    redirects = mirrorRedirects(content.mirror.filter((page) => page.data.published));
+  }
+  return { copies, generated, redirects };
 }
 
 function urlPathToFile(outDir: string, urlPath: string): string {
@@ -153,7 +162,7 @@ export default function siteCore(options: SiteCoreOptions = {}): AstroIntegratio
   const mode = resolveMode(process.env.SITE_MODE);
   let siteUrl: string | null = null;
   let noindexPaths: string[] = [];
-  let staticFiles: StaticFiles = { copies: new Map(), generated: new Map() };
+  let staticFiles: StaticFiles = { copies: new Map(), generated: new Map(), redirects: new Map() };
 
   return {
     name: "site-core",
@@ -246,6 +255,14 @@ export default function siteCore(options: SiteCoreOptions = {}): AstroIntegratio
         // The dev server answers the same PDF and QR paths a build writes to dist.
         server.middlewares.use((request, response, next) => {
           const urlPath = decodeURI((request.url ?? "").split("?")[0] ?? "");
+          const redirectTarget =
+            staticFiles.redirects.get(urlPath) ?? staticFiles.redirects.get(`${urlPath}/`);
+          if (redirectTarget !== undefined) {
+            response.statusCode = 301;
+            response.setHeader("Location", redirectTarget);
+            response.end();
+            return;
+          }
           const generated = staticFiles.generated.get(urlPath);
           if (generated !== undefined) {
             response.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
@@ -280,6 +297,14 @@ export default function siteCore(options: SiteCoreOptions = {}): AstroIntegratio
           await mkdir(path.dirname(target), { recursive: true });
           await writeFile(target, svg, "utf8");
         }
+        for (const [from, target] of staticFiles.redirects) {
+          const file = path.join(urlPathToFile(outDir, from), "index.html");
+          await mkdir(path.dirname(file), { recursive: true });
+          await writeFile(file, redirectHtml(target, siteUrl), "utf8");
+        }
+        if (staticFiles.redirects.size > 0) {
+          logger.info(`mirror: ${staticFiles.redirects.size} redirect page(s) for old addresses`);
+        }
         const extraFiles = staticFiles.copies.size + staticFiles.generated.size;
         if (extraFiles > 0) {
           logger.info(
@@ -295,7 +320,7 @@ export default function siteCore(options: SiteCoreOptions = {}): AstroIntegratio
           throw new Error("siteUrl missing in production build.");
         }
         const base = siteUrl.replace(/\/$/, "");
-        const excluded = new Set(["/404/", ...noindexPaths]);
+        const excluded = new Set(["/404/", ...noindexPaths, ...staticFiles.redirects.keys()]);
         const pages = (await listHtmlPages(outDir)).filter((page) => !excluded.has(page)).sort();
         const urls = pages.map((page) => `  <url><loc>${base}${page}</loc></url>`).join("\n");
         const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
