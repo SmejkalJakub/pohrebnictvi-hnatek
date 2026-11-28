@@ -42,7 +42,7 @@ describe("glueOneLetterWordsInHtml", () => {
 });
 
 const HOURS: OfficeHours = {
-  locationId: "vyskov",
+  locationId: "vzorov",
   label: "Kancelář – úřední hodiny",
   weekly: [
     {

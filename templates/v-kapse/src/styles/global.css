@@ -1,6 +1,6 @@
 /*
  * Template H "V kapse": tokens, base, rows, panels, core hooks.
- * Values from docs/designs/v-kapse/html/*.dc.html. Plain CSS (no Tailwind).
+ * Values from the approved design (direction H). Plain CSS (no Tailwind).
  *
  * The whole site is one app-like language: large rounded rows you open, and white rounded panels
  * that hold the answer. On the home the rows stand on the left and the open answer in a panel on

@@ -1,0 +1,27 @@
+{
+  "brandName": "Pohřební služba Vzor",
+  "legalName": "POHŘEBNÍ SLUŽBA VZOR s.r.o.",
+  "legalIds": {
+    "ico": "12345678",
+    "dic": "CZ12345678",
+    "registryEntry": "C 12345 vedená u Krajského soudu v Brně",
+    "registeredOffice": {
+      "street": "Ukázková 123/4",
+      "city": "Vzorov",
+      "postalCode": "000 00",
+      "country": "CZ"
+    }
+  },
+  "tradition": {
+    "publicWording": "Rodinná firma s dlouholetou tradicí",
+    "foundedYear": null
+  },
+  "familyOwned": "yes",
+  "logo": {
+    "file": "logo-vzor-horizontal.svg",
+    "alt": "Pohřební služba Vzor",
+    "source": "client",
+    "depicts": "actual-business",
+    "rightsConfirmed": true
+  }
+}

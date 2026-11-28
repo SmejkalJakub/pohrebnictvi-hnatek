@@ -1,4 +1,4 @@
-// Cross-template QA (phase-2-plan S6). Run with `npm run qa` from the repo root.
+// Cross-template QA. Run with `npm run qa` from the repo root.
 // Each template is built with its own npm script (fixture content, prototype mode) and served
 // from dist/ with `astro preview` on its own port. The same specs run against both templates:
 // tests carry a template tag and each project greps for its own.

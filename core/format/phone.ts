@@ -3,11 +3,11 @@
 export const NBSP = " ";
 
 export interface FormattedPhone {
-  /** Display form, e.g. "+420 517 352 020" (non-breaking spaces). */
+  /** Display form, e.g. "+420 555 123 456" (non-breaking spaces). */
   display: string;
-  /** Plain-space form for accessible names and plain text, e.g. "+420 517 352 020". */
+  /** Plain-space form for accessible names and plain text, e.g. "+420 555 123 456". */
   spoken: string;
-  /** tel: URI, e.g. "tel:+420517352020". */
+  /** tel: URI, e.g. "tel:+420555123456". */
   href: string;
 }
 

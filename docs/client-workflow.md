@@ -4,7 +4,7 @@
 
 How a new funeral-home site goes from a URL to a live, client-editable site. Claude Code does the research and content work through five project skills (`.claude/skills/`); npm scripts do the mechanical parts; the owner does every shipping step by hand.
 
-Related: [content-contract.md](content-contract.md) (provenance, schemas, gate) · [template-contract.md](template-contract.md) (§2 layout, §9 export) · [editable-fields.md](editable-fields.md) (§3 agent rules) · [notes/s5-export.md](notes/s5-export.md) (export and manual tests)
+Related: [content-contract.md](content-contract.md) (provenance, schemas, gate) · [template-contract.md](template-contract.md) (§2 layout, §9 export) · [editable-fields.md](editable-fields.md) (§3 agent rules)
 
 ## The loop
 
@@ -71,12 +71,6 @@ For a client who wants their existing website kept as it is, only rebranded (tem
 5. `client:validate`, `client:build`, `npm run mirror:compare -- <id>` (new screenshots beside the old ones).
 6. Later, when the owner wants the real photos: `npm run mirror:media -- <id> --dry-run`, then without `--dry-run`. Rights stay unconfirmed (G-033) until the client confirms them.
 
-## First run, for the pilot
+## Current clients
 
-`clients/hnatek/` does not exist yet. Start with:
-
-```
-npm run client:new -- hnatek --template rodinna-tradice
-```
-
-then `/site-research hnatek https://pohrebnictvihnatek.cz`. The ledger seed in content-contract §10 and the open items U1–U24 in §11 are the checklist for what research should find and what only the client can answer.
+`clients/` starts empty. Each new site is created with `npm run client:new -- <id> --template <template>` (stage 1 above) and then filled by research and build. The ledger seed in content-contract §10 and the open items U1–U24 in §11 are the checklist for what research should find and what only the client can answer.

@@ -9,14 +9,14 @@ const NBSP = " ";
 
 describe("formatPhone", () => {
   it("formats Czech numbers in groups of three with non-breaking spaces", () => {
-    const phone = formatPhone("+420517352020");
-    expect(phone.display).toBe(`+420${NBSP}517${NBSP}352${NBSP}020`);
-    expect(phone.spoken).toBe("+420 517 352 020");
-    expect(phone.href).toBe("tel:+420517352020");
+    const phone = formatPhone("+420555123456");
+    expect(phone.display).toBe(`+420${NBSP}555${NBSP}123${NBSP}456`);
+    expect(phone.spoken).toBe("+420 555 123 456");
+    expect(phone.href).toBe("tel:+420555123456");
   });
 
   it("rejects non-E.164 input", () => {
-    expect(() => formatPhone("517 352 020")).toThrow();
+    expect(() => formatPhone("555 123 456")).toThrow();
   });
 });
 
@@ -115,11 +115,11 @@ describe("address", () => {
     expect(formatPostalCode("68201")).toBe(`682${NBSP}01`);
     expect(
       formatAddressInline({
-        street: "Dědická ev.č. 38/22",
-        city: "Vyškov",
+        street: "Ukázková ev.č. 123/4",
+        city: "Vzorov",
         postalCode: "682 01",
         country: "CZ",
       }),
-    ).toBe(`Dědická ev.č. 38/22, 682${NBSP}01 Vyškov`);
+    ).toBe(`Ukázková ev.č. 123/4, 682${NBSP}01 Vzorov`);
   });
 });

@@ -2,7 +2,7 @@
 // Cross-template structural checks (design-differentiation §6), for every pair of templates.
 // Source checks read the repository; DOM checks load each built homepage from its preview server;
 // legal checks (research §4a) read the built HTML in dist/. The collected evidence is written
-// to docs/qa/structure.json for the Phase 2 report.
+// to docs/qa/structure.json as evidence for QA.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { expect, test, type Page } from "@playwright/test";

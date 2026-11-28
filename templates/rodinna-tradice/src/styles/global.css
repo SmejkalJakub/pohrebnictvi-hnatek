@@ -34,7 +34,7 @@
 /* ------------------------------------------------------------------ */
 /* Font pairs. "literata" is an all-serif book pair (Literata at optical    */
 /* display weight for headings). Cormorant Garamond was the doc candidate   */
-/* but positions Czech accents badly; see docs/notes/s3-rodinna-tradice.md. */
+/* but positions Czech accents badly. */
 /* ------------------------------------------------------------------ */
 :root,
 [data-fonts="garamond-source"] {

@@ -17,8 +17,8 @@
 
 1. Template A (`rodinna-tradice`): `src/pages/clanky/index.astro` (listing, newest first, non-draft only) and `src/pages/clanky/[slug].astro` (article), using the template's existing typography and page layout; a nav item only while the feature is on; `pageFields.clanky`; `imageSlots["article.image"]` if a cover image is shown; `supports.articles: true`.
 2. Sitemap and structured data (`Article`) through core, not per template.
-3. Test fixture with the feature on (a copy of the neutral fixture, never the Hnátek clients): build, gate, CMS config with the collection, and a browser check of creating an article in Decap with the local backend.
+3. Test fixture with the feature on (a copy of the neutral fixture, never a real client): build, gate, CMS config with the collection, and a browser check of creating an article in Decap with the local backend.
 4. Template B (`dustojna-jednoduchost`) the same way, with its own layout, not a copy of A.
-5. Keep `features.articles: false` for both Hnátek variants until the client asks for news and supplies real articles; no generated or sample articles on a real site.
+5. Keep `features.articles: false` for every client until the client asks for news and supplies real articles; no generated or sample articles on a real site.
 
 Estimate: about one working day per template, plus QA.

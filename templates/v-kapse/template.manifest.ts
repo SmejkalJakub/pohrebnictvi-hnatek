@@ -1,6 +1,6 @@
 // Template H manifest (V kapse, 2026-11-15) (template-contract §3).
 // Read by core (G-005), the CMS generator and QA.
-// Design: docs/designs/v-kapse/; plan and results: docs/notes/s14-v-kapse.md.
+// Design: direction H (the values live in src/styles/global.css).
 import type { TemplateManifest } from "@core/content/view-models.ts";
 
 const fullPage = ["title", "navLabel", "metaTitle", "metaDescription", "lead", "body"] as const;

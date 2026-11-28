@@ -1,6 +1,6 @@
 /*
  * Template F "Zpravodaj": tokens, base, the newsletter columns, core hooks.
- * Values from docs/designs/zpravodaj/html/*.dc.html (direction F). Plain CSS (no Tailwind).
+ * Values from the approved design (direction F). Plain CSS (no Tailwind).
  *
  * A calm local newsletter: a masthead with a live dateline, a double rule, letter-spaced section
  * names, then columns separated by hairlines. The home is a front page on a three-column grid

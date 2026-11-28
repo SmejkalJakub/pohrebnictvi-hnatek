@@ -140,7 +140,7 @@ describe("Contact", () => {
     expect(messages(noOffice).join(" ")).toContain("kanceláře");
     const badNumber = Contact.safeParse({
       locations: [location],
-      phones: [{ id: "x", label: "Kancelář", number: "517 352 020", department: "office", locationId: null }],
+      phones: [{ id: "x", label: "Kancelář", number: "555 123 456", department: "office", locationId: null }],
     });
     expect(badNumber.success).toBe(false);
   });

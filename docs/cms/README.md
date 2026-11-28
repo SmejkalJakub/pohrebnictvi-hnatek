@@ -1,6 +1,6 @@
 # CMS: Decap CMS with DecapBridge
 
-**Status:** proof of concept, implemented and tested locally on 2026-11-12. Hosted parts (DecapBridge login, GitHub Actions runs, Netlify deploys and Netlify Forms) are configured and documented but **not yet run**, because no client repository, DecapBridge site or Netlify project exists yet. Both Hnátek variants are set up for Netlify, with a contact form for testing; Cloudflare Workers remains available as a hosting option without the form. Decap CMS replaced Pages CMS; Pages CMS code and docs were removed.
+**Status:** proof of concept, implemented and tested locally on 2026-11-12. Hosted parts (DecapBridge login, GitHub Actions runs, Netlify deploys and Netlify Forms) are configured and documented; the hosted checklist ([testing.md](testing.md) §4) has **not been run yet**. Netlify hosting supports a contact form for testing; Cloudflare Workers remains available as a hosting option without the form. Decap CMS replaced Pages CMS; Pages CMS code and docs were removed.
 
 | Document | For | What it covers |
 | --- | --- | --- |
@@ -31,8 +31,8 @@ Each exported client site carries a static editor at `/admin/`: Decap CMS 3.17.3
 | --- | --- |
 | A. Audit and architecture | done: [architecture.md](architecture.md) |
 | B. Decap integration | done: `tools/cms/decap-config.ts`, `settings.ts`, `vendor.ts`, `tools/export/templates/admin-index.html.tpl` |
-| C. Both Hnátek variants | done: configs generated and tested; real Decap saves checked in a browser against a copy of `clients/hnatek` |
-| D. Export | done: both variants export; verify passes every step except `astro check`, which already failed before this work (testing.md §3) |
+| C. Client configs | done: configs generated and tested for one sample client per template; real Decap saves checked in a browser against a copy of a pilot client |
+| D. Export | done: client sites export; verify passes every step except `astro check`, which already failed before this work (testing.md §3) |
 | E. Publishing | done locally: `preview.yml`, `publish.yml`, `discard.yml` with the integrity check; deploy steps (Netlify or Cloudflare, from `publishing.json`) off until the variable `DEPLOY` is set. Not run on GitHub yet |
 | H. Netlify and contact form | done locally: `tools/export/hosting.ts`, `core/forms/contact.ts`, `core/components/ContactForm.astro`, success page in both templates, G-060 with `contactFormHandler`, `export:verify` checks the built form. Not run on Netlify yet |
 | F. Articles | deferred: neither template renders articles; plan in [articles.md](articles.md). The generator's articles collection is tested with a synthetic manifest |
@@ -40,7 +40,7 @@ Each exported client site carries a static editor at `/admin/`: Decap CMS 3.17.3
 
 ## Next steps (in order)
 
-1. Create the first client repository, DecapBridge site and Netlify project, fill `clients/hnatek/publishing.json`, export and run the hosted checklist ([testing.md](testing.md) §4), including the form.
+1. Create the first client repository, DecapBridge site and Netlify project, fill `clients/<id>/publishing.json`, export and run the hosted checklist ([testing.md](testing.md) §4), including the form.
 2. With the client: who receives the form messages, and the privacy page text covering the form (Netlify as processor, retention). Until then production stays blocked.
 3. Fix the pre-existing `astro check` errors in exported sites (testing.md §3), so `export:verify` passes completely again.
 4. Articles for one template, then the other ([articles.md](articles.md)).

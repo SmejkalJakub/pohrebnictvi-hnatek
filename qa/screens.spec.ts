@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-// Full-page screenshots for the Phase 2 report: every page at both widths in colour, plus a
+// Full-page screenshots as evidence for QA: every page at both widths in colour, plus a
 // greyscale "recolour test" set (design-differentiation §6) for home, services and contact.
 // Output: docs/qa/screens/<template>/<page>-<width>[-grey].jpg. Skip with QA_SCREENSHOTS=0.
 import { join } from "node:path";

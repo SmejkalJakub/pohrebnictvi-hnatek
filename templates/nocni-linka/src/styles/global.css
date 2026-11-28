@@ -1,6 +1,6 @@
 /*
- * Noční linka: global styles. Plain CSS (no utility framework). Values come from
- * docs/designs/nocni-linka/html/*.html and tokens.json. Sizes are in rem (16 px root) so text
+ * Noční linka: global styles. Plain CSS (no utility framework). Values come from the approved
+ * design (round-2 board F). Sizes are in rem (16 px root) so text
  * scales with the browser setting and at 200 % zoom.
  *
  * Separation device: darkness and space, and one 1 px rule at the top of each statement.
@@ -32,8 +32,8 @@
 
 /*
  * Client brand (template-contract §8a): core's --brand-* roles on C's night palette. The ground is
- * the brand's deep tone, the rail one step lighter, and the brand's second colour (gold for
- * Hnátek) becomes the signal, still used for the nonstop number only. Print stays light.
+ * the brand's deep tone, the rail one step lighter, and the brand's second colour (often a gold)
+ * becomes the signal, still used for the nonstop number only. Print stays light.
  */
 :root[data-brand] {
   --ground: var(--brand-deep);

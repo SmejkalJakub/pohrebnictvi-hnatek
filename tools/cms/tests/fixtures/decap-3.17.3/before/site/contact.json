@@ -1,0 +1,50 @@
+{
+  "locations": [
+    {
+      "id": "vzorov",
+      "name": "Kancelář Vzorov",
+      "address": {
+        "street": "Ukázková 123/4",
+        "city": "Vzorov",
+        "postalCode": "000 00",
+        "country": "CZ"
+      },
+      "geo": {
+        "lat": 49.1234567,
+        "lng": 16.1234567
+      },
+      "mapUrl": "https://example.invalid/mapa/vzorov",
+      "accessNote": null
+    }
+  ],
+  "phones": [
+    {
+      "id": "kancelar",
+      "label": "Kancelář",
+      "number": "+420000000101",
+      "department": "office",
+      "locationId": "vzorov"
+    },
+    {
+      "id": "kancelar-mobil",
+      "label": "Kancelář – mobil",
+      "number": "+420000000102",
+      "department": "office",
+      "locationId": "vzorov"
+    },
+    {
+      "id": "kvetiny",
+      "label": "Vazárna květin",
+      "number": "+420000000103",
+      "department": "flowers",
+      "locationId": "vzorov"
+    }
+  ],
+  "emails": [
+    {
+      "id": "kancelar",
+      "label": "Kancelář",
+      "address": "kancelar@example.invalid"
+    }
+  ]
+}

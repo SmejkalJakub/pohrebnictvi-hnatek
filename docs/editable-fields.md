@@ -38,7 +38,7 @@ The agent **may**:
 - draft Czech copy (page bodies, service descriptions, guidance) based on ledger facts. Each drafted file is recorded as `DRAFT` in `approvals.json`.
 - create placeholder entries (`placeholder: true`), neutral placeholder images (`source: "placeholder"`) and demo prices (`status: "demo"`) for prototype review.
 - choose template options and homepage section order within the manifest's declared values.
-- set feature flags: `articles` stays `false` for Hnátek. `contactForm` is on for both Hnátek variants **for testing on Netlify only** (`contactFormHandler: "netlify"`); production stays blocked until U9 is resolved (privacy page text covering the form, recipient). The form's wording is template copy, not a CMS field.
+- set feature flags: `articles` stays `false` until the client asks for news and supplies real articles. `contactForm` may be switched on **for testing on Netlify only** (`contactFormHandler: "netlify"`); production stays blocked until U9 is resolved (privacy page text covering the form, recipient). The form's wording is template copy, not a CMS field.
 - set `pricing.visible` to `false` if no prices are approved.
 
 The agent **must not**:
@@ -47,7 +47,7 @@ The agent **must not**:
 - set ledger status `VERIFIED`, or record any approval. Only the operator can, and only on the client's explicit confirmation, recorded with name, date and method.
 - set `PriceItem.status = "approved"` or `ImageRef.rightsConfirmed = true` without recorded evidence in `approvals.json`.
 - set `ImageRef.depicts = "actual-business"` for anything not supplied by the client or copied from the client's own site with permission.
-- generate imagery that depicts, or could be read as, the real premises, staff, family members or the Cadillac.
+- generate imagery that depicts, or could be read as, the real premises, staff, family members or vehicles.
 - edit template source, tokens or CSS for a single client (template-contract §8).
 - turn `SITE_MODE` to `production` on any deployment before `npm run check:launch` passes.
 
@@ -232,7 +232,7 @@ CMS entry **"Krajiny"** in the group "Firma a kontakt" (template E; added 2026-1
 | --- | --- | --- | --- | --- |
 | `images[]` | placeholders only (never a photo the agent found, bought or generated) | **CMS**: add, remove, reorder (0–12) | collapsible list, summary `{place}` | the list order is the band order; the first photo opens the home page |
 | `images[].image` | — | **CMS** | the inline `ImageRef` of §4.10; file help: "Na šířku, alespoň 2560 px." | `licensed-stock` rejected by the schema; rights as §4.10 |
-| `images[].place` | — | **CMS**, required | string ≤ 120 | shown under the band, e.g. "Drahanská vrchovina nad Vyškovem" |
+| `images[].place` | — | **CMS**, required | string ≤ 120 | shown under the band, e.g. "Moravský kras nad Blanskem" |
 
 The list's help text carries the guardrail the schema cannot check: *"Fotografie krajiny nebo budov z vašeho okolí, vlastní nebo zakázkové. Na fotografii nesmí být lidé, západ slunce, mraky ani květiny. Nepoužívejte fotobanky ani obrázky vytvořené počítačem. Na webu se nikdy nezobrazí na začátku stránky. Bez fotografií zůstane mezi oddíly volné místo."* The owner checks the photos against it before launch. The Kontakt building photo is the page field `secondaryImage` of `pages/kontakt.md` (§4.5), not part of this list.
 
@@ -263,7 +263,7 @@ CMS entry **"Kresby"** in "Základní informace" (template D Rodinný rozhovor; 
 
 ### 4.11 Never in the CMS
 
-`site.config.ts` (template, options, homepage order, features, `siteUrl`, `pinnedBuildDate`), `template.manifest.ts`, everything under `src/core/`, `src/layouts/`, `src/components/`, `src/pages/`, `src/styles/`, `astro.config.mjs`, `package*.json`, `public/admin/` (the editor and its `config.yml`) itself, `wrangler.jsonc`, `.github/workflows/`, deployment settings, `docs/provenance/` (including the staff consent records), the `articles/` collection (absent for Hnátek), every optional collection, page or singleton whose feature is off (including `site/landscapes.json` and `site/places.json`), and the `emergency.label`, `emergency.availability` and `emergency.enabled` fields.
+`site.config.ts` (template, options, homepage order, features, `siteUrl`, `pinnedBuildDate`), `template.manifest.ts`, everything under `src/core/`, `src/layouts/`, `src/components/`, `src/pages/`, `src/styles/`, `astro.config.mjs`, `package*.json`, `public/admin/` (the editor and its `config.yml`) itself, `wrangler.jsonc`, `.github/workflows/`, deployment settings, `docs/provenance/` (including the staff consent records), the `articles/` collection (while `features.articles` is off), every optional collection, page or singleton whose feature is off (including `site/landscapes.json` and `site/places.json`), and the `emergency.label`, `emergency.availability` and `emergency.enabled` fields.
 
 ## 5. CMS validation and failure handling
 
@@ -274,7 +274,7 @@ CMS entry **"Kresby"** in "Základní informace" (template D Rodinný rozhovor; 
 - **Recovery:** Decap has no revert. A broken edit is fixed forward in the CMS, discarded with `discard.yml` (resets `content` to `main`) before publishing, or reverted in GitHub; a published deploy can also be rolled back at Cloudflare.
 - **Dates:** every date field declares `default: ""`, so the editor never pre-fills today's date (tested in Decap 3.17.3: an empty `review.reviewedAt` stays `null` after a save).
 - **Image rights follow the file.** Decap keeps an image's other keys when the photo is replaced, so the admin page records the file a rights confirmation belongs to (`rightsConfirmedFor`) and clears the confirmation when the file changes; G-033 rejects a confirmation recorded for another file.
-- **Generated, not hand-written:** `config.yml` is generated by `tools/cms` from this policy, the template manifest (`pageFields`, `imageSlots`, `supports`), the features and the client's `publishing.json`. A collection is generated only when its feature is on **and** the template supports it, so Hnátek has no articles, notices, people, FAQ or documents editor. PDF fields (notices, documents) upload into `src/assets/documents`.
+- **Generated, not hand-written:** `config.yml` is generated by `tools/cms` from this policy, the template manifest (`pageFields`, `imageSlots`, `supports`), the features and the client's `publishing.json`. A collection is generated only when its feature is on **and** the template supports it, so a client without those features has no articles, notices, people, FAQ or documents editor. PDF fields (notices, documents) upload into `src/assets/documents`.
 
 ## 6. Phase 6 test mapping
 

@@ -49,20 +49,20 @@ Astro copies `public/` into `dist/`, so the editor is served at `https://<domain
 | Stránky | files | one entry per existing page the template declares in `pageFields`; only those fields are visible, the rest are hidden widgets |
 | Služby, Jak postupovat, Rakve, Květiny | folder | create and delete allowed; file name from the title (ASCII), never renamed |
 | Ceník | files | `site/pricing.json`, nested groups and items, `status` defaults to "demo" |
-| Oznámení, Časté otázky, Lidé, Dokumenty, Články | folder | only when the feature is on **and** the template supports it (none for Hnátek) |
+| Oznámení, Časté otázky, Lidé, Dokumenty, Články | folder | only when the feature is on **and** the template supports it |
 
 The backend block has the shape the DecapBridge dashboard generates (read from its source, [decapbridge.md](decapbridge.md)), with `branch: content`. `local_backend: true` is included: it only takes effect when `/admin/` runs on `localhost` with `npx decap-server` running, which is how the agency tests locally.
 
-Design, layout, tokens, `site.config.ts`, features, workflows and code have no fields. `tools/cms/tests/decap-config.test.ts` asserts that for both Hnátek variants.
+Design, layout, tokens, `site.config.ts`, features, workflows and code have no fields. `tools/cms/tests/decap-config.test.ts` asserts that for the sample clients (one per template).
 
 ## 4. What a Decap save does (tested with Decap CMS 3.17.3)
 
-Tested in a real browser against a copy of `clients/hnatek` with `decap-server` 3.11.6 (local backend). The saved files are fixtures in `tools/cms/tests/fixtures/decap-3.17.3/`, and `decap-roundtrip.test.ts` checks them.
+Tested in a real browser on 2026-11-12 against a copy of a pilot client, with `decap-server` 3.11.6 (local backend). The saved files are fixtures in `tools/cms/tests/fixtures/decap-3.17.3/`, and `decap-roundtrip.test.ts` checks them.
 
 | Behaviour | Finding | Handling |
 | --- | --- | --- |
 | JSON files | rewritten with 2-space indent; key order, `null`, nested objects, list items and undeclared keys kept; a one-field edit is a one-line diff | none needed |
-| YAML front matter | rewritten in plain block style (quotes dropped, flow lists become block lists, long strings wrapped); values equal after parsing; keys follow the config order | schemas already accept it; round-trip test over all content of both variants |
+| YAML front matter | rewritten in plain block style (quotes dropped, flow lists become block lists, long strings wrapped); values equal after parsing; keys follow the config order | schemas already accept it; round-trip test over all content of every sample client |
 | Markdown body | untouched unless edited; an edit keeps headings and paragraphs; the blank line after the closing `---` is dropped | none needed |
 | `null` values | kept (`reviewedBy: null`, `amountMax: null`) | none needed |
 | Empty optional date | stays `null` with `default: ""`; the picker offers "Teď" (now) but never fills it by itself | every date field has `default: ""` |
@@ -82,7 +82,7 @@ Tested in a real browser against a copy of `clients/hnatek` with `decap-server` 
 
 Uploads go to `src/assets/media/` in the client repository (Git-backed; no R2 or other media service). Astro's image pipeline processes them at build time, as before. Only JPEG, PNG, WebP and AVIF uploads pass the integrity check; an SVG upload makes the next preview and publish fail (an SVG can carry script, and `/admin/` on the same origin holds the editor's session). Existing SVGs from the export (logos) stay usable and are locked.
 
-PDF fields (notices, documents) upload into `src/assets/documents/` through field-level folders; untested, because no Hnátek variant enables them.
+PDF fields (notices, documents) upload into `src/assets/documents/` through field-level folders; untested in a browser, because the client copy used for the test enabled neither.
 
 ## 6. Adding a template or a content type
 
@@ -92,7 +92,7 @@ PDF fields (notices, documents) upload into `src/assets/documents/` through fiel
 
 ## 7. Contact form
 
-`features.contactForm` with `contactFormHandler: "netlify"` (both Hnátek variants, for testing). Plain HTML, no JavaScript:
+`features.contactForm` with `contactFormHandler: "netlify"` (for testing until the client's privacy text is ready, U9). Plain HTML, no JavaScript:
 
 - `core/forms/contact.ts`: form name `kontakt`, fields `jmeno`, `telefon-nebo-email`, `zprava` (with length limits), honeypot `bot-field`, success path `/kontakt/odeslano/`, the shared Czech wording and the Netlify attributes (`data-netlify="true"`, `netlify-honeypot`). A hidden `form-name` input is included, so the form also works if Netlify's HTML processing changes.
 - `core/components/ContactForm.astro`: the markup; it repeats the nonstop number at the top ("Formulář je pro dotazy, které nespěchají…") and links the privacy page. Templates lay it out through class props: Rodinná tradice as a reply slip under the nonstop panel, Důstojná jednoduchost as a framed card after the page text.

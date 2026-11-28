@@ -17,8 +17,8 @@ import { loadFixture, makeProductionReady, PRODUCTION_BUILD_DATE } from "./helpe
 
 const NODE_MODULES = fileURLToPath(new URL("../../node_modules", import.meta.url));
 
-/** The Hnátek brand board (clients/hnatek/brand/preview/brand-overview.png). */
-const HNATEK = BrandProfile.parse({
+/** A typical brand board: deep forest green, gold accent, grey, cream ground; a serif pairing. */
+const SAMPLE_BRAND = BrandProfile.parse({
   colors: { primary: "#0B3D2C", secondary: "#C9A24A", neutral: "#8A8A8A", ground: "#F9F6EF" },
   fonts: { display: "playfair-display", body: "source-serif-4" },
 });
@@ -80,7 +80,7 @@ describe("BrandProfile", () => {
 });
 
 describe("deriveBrandTokens", () => {
-  const { vars, adjustments } = deriveBrandTokens(HNATEK);
+  const { vars, adjustments } = deriveBrandTokens(SAMPLE_BRAND);
   const v = (name: string): string => {
     const value = vars[name];
     if (value === undefined) {
@@ -156,7 +156,7 @@ describe("brandModuleSource", () => {
   });
 
   it("imports only the chosen fonts and emits the roles", () => {
-    const source = brandModuleSource(HNATEK);
+    const source = brandModuleSource(SAMPLE_BRAND);
     expect(source).toContain(
       '"@fontsource/playfair-display/files/playfair-display-latin-ext-400-normal.woff2?url"',
     );
@@ -182,7 +182,7 @@ describe("gate", () => {
 
   it("G-090 warns about adjusted colours, G-091 fails a missing mark", () => {
     const content = makeProductionReady(fixture);
-    content.config.brand = { ...HNATEK, mark: "neni-tu.svg" };
+    content.config.brand = { ...SAMPLE_BRAND, mark: "neni-tu.svg" };
     const findings = gate(content);
     expect(findings.filter((finding) => finding.rule === "G-090").every((f) => f.level === "warning")).toBe(
       true,

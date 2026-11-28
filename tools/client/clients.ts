@@ -30,7 +30,7 @@ export const NEUTRAL_FIXTURE = path.join(REPO_ROOT, "fixtures", "neutral");
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Client ids name a folder and an npm package, so they are ASCII slugs ("hnatek", "novak-brno"). */
+/** Client ids name a folder and an npm package, so they are ASCII slugs ("novak", "novak-brno"). */
 export function assertClientId(id: string): void {
   if (!ID_PATTERN.test(id)) {
     throw new Error(`Invalid client id "${id}": use lowercase letters, digits and single hyphens.`);

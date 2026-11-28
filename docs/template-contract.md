@@ -4,7 +4,7 @@
 
 This document defines what a template is, what core provides, what every template must do, what it is free to do differently, and how a client site is exported as a standalone repository.
 
-Related: [content-contract.md](content-contract.md) · [editable-fields.md](editable-fields.md) · [design-differentiation.md](design-differentiation.md) · [phase-2-plan.md](phase-2-plan.md)
+Related: [content-contract.md](content-contract.md) · [editable-fields.md](editable-fields.md) · [design-differentiation.md](design-differentiation.md)
 
 ---
 
@@ -20,7 +20,7 @@ The shared surface is data-shaped, not markup-shaped. A template can therefore r
 ## 2. Repository layout (private template-system repo)
 
 ```
-/                                   # this repository (currently "pohrebnictvi-hnatek"; may be renamed)
+/                                   # this repository (the private template system)
   package.json                      # npm workspaces: core, templates/*, tools/*
   core/                             # plain TypeScript/Astro source, no build step (copied verbatim on export)
     content/      schemas.ts  load.ts  view-models.ts
@@ -40,7 +40,7 @@ The shared surface is data-shaped, not markup-shaped. A template can therefore r
   fixtures/
     neutral/                        # synthetic business "Pohřební služba Vzor", every value marked placeholder/demo
   clients/                          # tracked; created by npm run client:new (docs/client-workflow.md)
-    hnatek/
+    novak-brno/                     # example client "Pohřebnictví Novák"
       src/         site.config.ts  content/ (content-contract §2 layout)  assets/media/
       provenance/  facts.json  approvals.json
       notes/       research and feedback notes (not exported)
@@ -69,7 +69,7 @@ Template source therefore needs no rewriting on export.
 - It exposes the singletons, the config, the build mode and the media map through the virtual module `virtual:site-core/data`. Templates never import that module directly; they use `@core/content/load.ts` and `@core/media/resolve.ts`.
 - The harness (`harness/`) is the reference consumer.
 
-**Content source.** During template development, a template builds against `fixtures/neutral/`. For a client, `npm run client:dev -- hnatek` runs the template named in `clients/hnatek/src/site.config.ts` with `SITE_ROOT`/`SITE_CONFIG` pointing at the client, and `npm run client:export -- hnatek` assembles the standalone project (§9) from the template, core, and the client's content, assets and `site.config.ts` (see [client-workflow.md](client-workflow.md)). Templates read content from `src/content/` and never know which client they render.
+**Content source.** During template development, a template builds against `fixtures/neutral/`. For a client, `npm run client:dev -- novak-brno` runs the template named in `clients/novak-brno/src/site.config.ts` with `SITE_ROOT`/`SITE_CONFIG` pointing at the client, and `npm run client:export -- novak-brno` assembles the standalone project (§9) from the template, core, and the client's content, assets and `site.config.ts` (see [client-workflow.md](client-workflow.md)). Templates read content from `src/content/` and never know which client they render.
 
 ## 3. Template manifest
 
@@ -344,7 +344,7 @@ Added 2026-11-13. A template fixes **structure and behaviour** (page flow, densi
 brand: {
   colors: { primary: "#0B3D2C", secondary: "#C9A24A", neutral: "#8A8A8A", ground: "#F9F6EF" },
   fonts: { display: "playfair-display", body: "source-serif-4" },   // ids from core/brand/fonts.ts
-  mark: "brand-mark-hnatek.svg",          // the logo symbol in src/assets/media (decorative)
+  mark: "brand-mark-novak.svg",           // the logo symbol in src/assets/media (decorative)
   source: "brand/preview/brand-overview.png (2026-11-13)",
 },
 ```
@@ -358,12 +358,12 @@ brand: {
 
 ## 9. Standalone export
 
-`npm run export -- --client hnatek --template rodinna-tradice --out ../hnatek-web` produces a self-contained Astro project.
+`npm run export -- --client novak-brno --template rodinna-tradice --out ../novak-brno-web` produces a self-contained Astro project.
 
 **Contents**
 
 ```
-hnatek-web/
+novak-brno-web/
   package.json            # name, scripts, exact-pinned public npm deps, "engines", "packageManager"
   package-lock.json       # resolved with `npm install --package-lock-only` from public versions; verify runs `npm ci`
   .nvmrc                  # Node version used for the verified build
@@ -375,7 +375,7 @@ hnatek-web/
   src/
     core/                 # verbatim copy of core/ without core/tests (cli/ and the launch check included)
     layouts/ components/ pages/ styles/ i18n/   # from the template
-    content/  assets/media/  assets/documents/  site.config.ts   # from clients/hnatek (documents only when present)
+    content/  assets/media/  assets/documents/  site.config.ts   # from clients/novak-brno (documents only when present)
   public/                 # from clients/<id>/public: favicon, touch icon, web manifest (linked by SeoHead when present); robots.txt is written by core at build time
   scripts/validate.ts     # runs schema + gate (+ G-005 against the manifest) without building; Node runs .ts directly
   .github/workflows/      # preview.yml, publish.yml, discard.yml; preview and publish embed the integrity manifest (hashes of every non-content file)

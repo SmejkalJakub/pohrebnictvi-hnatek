@@ -1,10 +1,10 @@
 # Content contract
 
-**Status:** Phase 1 contract, draft 1 (2026-11-05). Applies to every client site built from this template system. Hnátek-specific values appear only in §10 and §11.
+**Status:** Phase 1 contract, draft 1 (2026-11-05). Applies to every client site built from this template system. §10 and §11 are the checklist every new client starts from.
 
-**Inputs:** `hnatek-business-brief.md`, `hnatek-test-plan.md`, `hnatek-claude-code-prompt.md`. The handoff prompt refers to `01-business-and-design-brief.md` and `02-pilot-test-plan.md`. Those files do not exist; the `hnatek-*` files are treated as the same documents.
+**Inputs:** the original business brief and pilot test plan (not kept in this repository).
 
-Related: [template-contract.md](template-contract.md) · [editable-fields.md](editable-fields.md) · [design-differentiation.md](design-differentiation.md) · [phase-2-plan.md](phase-2-plan.md)
+Related: [template-contract.md](template-contract.md) · [editable-fields.md](editable-fields.md) · [design-differentiation.md](design-differentiation.md)
 
 ---
 
@@ -88,13 +88,13 @@ This is the Phase 0 deliverable, written by the research/normalisation session a
 
 ```jsonc
 {
-  "client": "hnatek",
+  "client": "novak-brno",
   "createdAt": "2026-11-05",
   "facts": {
     "company.legalName": {
-      "value": "Pohřebnictví Hnátek s.r.o.",
+      "value": "Pohřebnictví Novák s.r.o.",
       "status": "EXISTING_WEBSITE",
-      "source": "https://pohrebnictvihnatek.cz",
+      "source": "https://www.pohrebnictvi-novak.cz",
       "retrievedAt": "2026-11-05",
       "verifiedBy": null,
       "verifiedAt": null,
@@ -148,7 +148,7 @@ After handover the client owns the content. CMS edits are by definition client-p
 | Family story / About | `pages/o-nas.md` + `company.tradition` | `Page` §6.6 |
 | Approved imagery | inline `ImageRef` objects wherever images appear | `ImageRef` §6.3 |
 | Optional pricing | `site/pricing.json` | `Pricing` §6.11 |
-| Optional articles | `articles/*.md` (absent for Hnátek) | `Article` §6.12 |
+| Optional articles | `articles/*.md` (absent while no template renders articles) | `Article` §6.12 |
 | Page copy and SEO for every route | `pages/*.md` | `Page` §6.6 |
 | Optional: death notices and ceremonies | `notices/*.md` + `pages/oznameni.md` | `Notice` §6.13 |
 | Optional: staff | `people/*.md` (+ consent in `approvals.json`) | `Person` §6.14 |
@@ -183,7 +183,7 @@ Owned by core; templates cannot rename them. Details of template-optional routes
 | `/kontakt/` | `kontakt` | required |
 | `/cenik/` | `cenik` | only if `pricing.visible` is `true` |
 | `/ochrana-osobnich-udaju/` | `ochrana-osobnich-udaju` | required when the contact form, a map embed or analytics is enabled; otherwise recommended (U9) |
-| `/clanky/`, `/clanky/<slug>/` | – | only if `features.articles` is `true` **and** the template supports articles. **Off for Hnátek.** |
+| `/clanky/`, `/clanky/<slug>/` | – | only if `features.articles` is `true` **and** the template supports articles. **Off on every current template.** |
 | `/oznameni/` | `oznameni` | only if `features.notices` is `true` (then the page file is required, G-002). In the main navigation after "Jak postupovat". |
 | `/oznameni/<slug>/` | – | one per **live** notice (§6.13); `/oznameni/<slug>/qr.svg` (QR code) and `/oznameni/<slug>/<parte>.pdf` beside it |
 | `/pro-ucastniky/` | `pro-ucastniky` | only if `features.guestInfo` is `true` (then required). Not in the main navigation. |
@@ -212,21 +212,21 @@ export const text = (max: number) => z.string().trim().min(1).max(max);
 export const optionalText = (max: number) => z.string().trim().max(max).nullable().default(null);
 ```
 
-Phones are stored in E.164 form. Core formats them for display as `+420 517 352 020`, with non-breaking spaces, and builds `tel:+420517352020` hrefs.
+Phones are stored in E.164 form. Core formats them for display as `+420 000 000 101`, with non-breaking spaces, and builds `tel:+420000000101` hrefs.
 
 ### 6.1 Company (`site/company.json`)
 
 ```ts
 export const Address = z.object({
-  street: text(120),                    // kept verbatim, e.g. "Dědická ev.č. 38/22"
+  street: text(120),                    // kept verbatim, e.g. "Ukázková ev.č. 123/4"
   city: text(80),
   postalCode: z.string().regex(/^\d{3}\s?\d{2}$/),
   country: z.literal("CZ").default("CZ"),
 });
 
 export const Company = z.object({
-  brandName: text(80),                  // public name, e.g. "Pohřebnictví Hnátek"
-  legalName: text(120),                 // e.g. "Pohřebnictví Hnátek s.r.o."
+  brandName: text(80),                  // public name, e.g. "Pohřebnictví Novák"
+  legalName: text(120),                 // e.g. "Pohřebnictví Novák s.r.o."
   legalIds: z.object({
     ico: z.string().regex(/^\d{8}$/).nullable(),
     dic: z.string().regex(/^CZ\d{8,10}$/).nullable(),
@@ -254,7 +254,7 @@ Rules:
 export const Contact = z.object({
   locations: z.array(z.object({
     id: Id,
-    name: text(80),                                   // "Kancelář Vyškov"
+    name: text(80),                                   // "Kancelář Brno"
     address: Address,
     geo: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }).nullable(),
     mapUrl: z.string().url().nullable(),              // e.g. a mapy.cz link
@@ -312,7 +312,7 @@ Decisions and rules:
 
 - **Inline image objects** are used instead of an id-based media registry. Clients replace an image in place (Phase 6, action 4) without managing references. The **media inventory** that Phase 0 asks for is *generated* by `npm run media:inventory`, which scans every `ImageRef` and the files in `src/assets/media/`.
 - **File resolution:** core builds a map with `import.meta.glob("/src/assets/media/*", { eager: true })` and normalises `file` to a basename inside that directory. An unknown file fails the build with the content path. This keeps behaviour stable whatever path format the CMS writes.
-- **Generated or AI imagery** may only ever be `source: "placeholder"`. Placeholders are flat, neutral graphics labelled "Zástupný obrázek". They are never realistic photos, and never anything that could pass as the real premises, staff or Cadillac.
+- **Generated or AI imagery** may only ever be `source: "placeholder"`. Placeholders are flat, neutral graphics labelled "Zástupný obrázek". They are never realistic photos, and never anything that could pass as the real premises, staff or vehicles.
 - `depicts: "actual-business"` covers the real premises, staff, vehicles and products. It requires a client, existing-website or own photo, plus rights evidence in `approvals.json` before launch.
 - Intrinsic width and height come from `astro:assets`, and templates always render via `<Image>`/`<Picture>`. Each template declares the aspect ratio of each image slot (template-contract §6). `focus` maps to `object-position` for cropping.
 
@@ -329,7 +329,7 @@ export const OfficeHours = z.object({
     close: Time,
     breaks: z.array(z.object({ from: Time, to: Time })).default([]),
   })),
-  holidayNote: optionalText(200),            // "Ve státní svátky zavřeno." (UNKNOWN for Hnátek)
+  holidayNote: optionalText(200),            // "Ve státní svátky zavřeno." (often UNKNOWN until the client answers)
   exceptions: z.array(z.object({
     from: IsoDate, to: IsoDate, closed: z.boolean(), open: Time.nullable(), close: Time.nullable(), note: optionalText(160),
   })).default([]),
@@ -375,7 +375,7 @@ export const EmergencyTransport = z.object({
   phone: Phone,
   availability: z.literal("24/7"),    // pilot; a "schedule" variant is reserved for future clients
   shortNote: optionalText(160),       // e.g. "Volejte kdykoli, ve dne i v noci." (copy approval needed)
-  serviceArea: optionalText(160),     // UNKNOWN for Hnátek
+  serviceArea: optionalText(160),     // often UNKNOWN until the client answers
 });
 ```
 
@@ -384,7 +384,7 @@ Display rules (mandatory for every template; tested in Phase 2 QA):
 1. The emergency number appears on **every page**. At 375 px width it is reachable without scrolling: as a visible `tel:` link or button in the first viewport, or in a persistent bar.
 2. The label always names the service, e.g. "Nonstop převoz zesnulých". The word "Nonstop" is never used on its own or next to office details.
 3. It is never placed inside the office-hours list, table or `<dl>`, and never shares a heading with office hours. On the contact page and in the footer it has its own heading.
-4. Its accessible name includes both the purpose and the number, e.g. `aria-label="Nonstop převoz zesnulých, volat +420 720 283 499"` if the visible text is shortened.
+4. Its accessible name includes both the purpose and the number, e.g. `aria-label="Nonstop převoz zesnulých, volat +420 000 000 199"` if the visible text is shortened.
 5. The tap target is at least 44 × 44 CSS px. Its contrast is AA (4.5:1 for text, 3:1 against adjacent colours for the control boundary).
 6. If `enabled` is `false`, no emergency UI renders and no template falls back to an office number labelled as emergency.
 7. The gate warns (it does not fail) when `emergency.phone` equals an office phone, since that may be deliberate.
@@ -571,7 +571,7 @@ export const Article = z.object({
 });
 ```
 
-**For Hnátek: `features.articles = false`.** The result: no `/clanky/` routes are generated (the dynamic route returns no paths), there is no nav item, no sitemap entries, no CMS collection, and the `articles/` directory is absent. If the directory exists while the feature is off, the gate warns (G-050). If the feature is on but the template does not support articles, the build fails (G-051).
+**Every current template keeps `features.articles = false`.** The result: no `/clanky/` routes are generated (the dynamic route returns no paths), there is no nav item, no sitemap entries, no CMS collection, and the `articles/` directory is absent. If the directory exists while the feature is off, the gate warns (G-050). If the feature is on but the template does not support articles, the build fails (G-051).
 
 ### 6.13 Notices: smuteční oznámení / obřady (optional, `notices/*.md`)
 
@@ -672,14 +672,14 @@ Consumer law requires telling consumers about the ADR body (research L10, ⚖). 
 
 ### 6.18 Landscape photos: krajiny (optional singleton, `site/landscapes.json`)
 
-Added 2026-11-13 for template E `ticha-krajina` (docs/notes/s8-ticha-krajina.md §2). A per-client set of commissioned photographs of the region (landscapes or buildings) for the full-bleed bands a supporting template draws between sections.
+Added 2026-11-13 for template E `ticha-krajina`. A per-client set of commissioned photographs of the region (landscapes or buildings) for the full-bleed bands a supporting template draws between sections.
 
-**Unused since 2026-11-14:** template E `ticha-krajina`, the only template that supported landscapes, was replaced by `krok-za-krokem` (docs/notes/s12-krok-za-krokem.md). The schema, gate rules and CMS singleton stay for a future template; no shipped manifest sets `supports.landscapes`.
+**Unused since 2026-11-14:** template E `ticha-krajina`, the only template that supported landscapes, was replaced by `krok-za-krokem`. The schema, gate rules and CMS singleton stay for a future template; no shipped manifest sets `supports.landscapes`.
 
 ```ts
 export const LandscapeImage = z.object({
   image: ImageRef,      // §6.3; the design's "caption" is ImageRef.caption
-  place: text(120),     // "Drahanská vrchovina nad Vyškovem", shown under the band
+  place: text(120),     // "Les nad městem, cesta ke hřbitovu", shown under the band
 }); // source "licensed-stock" is rejected: only the client's own or commissioned photos
 export const LandscapeSet = z.object({ images: z.array(LandscapeImage).max(12).default([]) });
 ```
@@ -692,12 +692,12 @@ export const LandscapeSet = z.object({ images: z.array(LandscapeImage).max(12).d
 
 ### 6.19 The firm's places: naše místa (optional singleton, `site/places.json`)
 
-Added 2026-11-13 for template G `lide-a-misto` (docs/notes/s11-lide-a-misto.md §2). The real places where the firm looks after the dead and the families: the office, the ceremony hall, the hearse, the flower workshop, a cemetery it tends. Each place has a name, an optional address and sentence, and an optional photo. A place without a photo is still shown, as a numbered row with its address, never as an empty frame.
+Added 2026-11-13 for template G `lide-a-misto`. The real places where the firm looks after the dead and the families: the office, the ceremony hall, the hearse, the flower workshop, a cemetery it tends. Each place has a name, an optional address and sentence, and an optional photo. A place without a photo is still shown, as a numbered row with its address, never as an empty frame.
 
 ```ts
 export const Place = z.object({
   name: text(80),               // "Kancelář a vazárna květin"
-  address: optionalText(120),   // free text, not a tracked fact: "Dědická 38/22, Vyškov" or "u hřbitova"
+  address: optionalText(120),   // free text, not a tracked fact: "Náměstí 12, Brno" or "u hřbitova"
   note: optionalText(160),      // one sentence about the place
   image: OptionalImage,         // §6.3
 }); // source "licensed-stock" and depicts "generic" are rejected: the firm's own places on its own or commissioned photos
@@ -713,7 +713,7 @@ export const PlaceSet = z.object({ places: z.array(Place).max(12).default([]) })
 
 ### 6.20 Drawings: kresby (optional singleton, `site/illustrations.json`; `features.illustrations`)
 
-Added 2026-11-13 for template `rodinny-rozhovor` (`docs/notes/s9-rodinny-rozhovor.md`), on the same pattern as the landscape set (§6.18); ported to main on 2026-11-14, when that template became D.
+Added 2026-11-13 for template `rodinny-rozhovor`, on the same pattern as the landscape set (§6.18); ported to main on 2026-11-14, when that template became D.
 
 ```ts
 export const ILLUSTRATION_SLOTS = ["hero", "guidance", "contact", "office", "services"] as const;
@@ -760,7 +760,7 @@ Images follow §6.3, plus `originalUrl`: where the photo lives on the old site, 
 | Optional section with zero published entries (e.g., no coffins) | page shows the intro text and a neutral "Katalog připravujeme" note | page shows the intro and contact prompt; nav item stays (rakve and kvetiny are required pages) |
 | No image for an image slot | template's image-less variant | template's image-less variant |
 
-Templates **must** look complete with zero photographs. Rights are unconfirmed for Hnátek (U5).
+Templates **must** look complete with zero photographs. Image rights usually stay unconfirmed until late (U5).
 
 ### 7.2 Copy language and tone
 
@@ -781,7 +781,7 @@ A core checker (`core/markdown/restrict-body.ts`) fails the build with the file 
 - the gate only warns about H1 and skipped levels (G-035);
 - core gives every heading an ASCII id (`co-sluzba-zahrnuje`) through plugins it installs into Astro 7's Sätteri Markdown processor (`core/markdown/satteri-plugins.ts`).
 
-**What the CMS writes.** A CMS may drop `null`, `""`, `[]` and `{}`, write `""` for an emptied field, or leave a toggle `null`. Decap CMS 3.17 keeps `null` and unknown keys, rewrites YAML front matter in plain block style and JSON with two-space indentation, and stores uploaded images as `src/assets/media/<file>` (docs/cms/architecture.md §4). The schemas accept all of the following; `core/tests/cms-tolerance.test.ts` re-parses the fixture after a simulated empty-value-stripping save, and `tools/cms/tests/decap-roundtrip.test.ts` checks real Decap output and a Decap-style rewrite of both Hnátek variants:
+**What the CMS writes.** A CMS may drop `null`, `""`, `[]` and `{}`, write `""` for an emptied field, or leave a toggle `null`. Decap CMS 3.17 keeps `null` and unknown keys, rewrites YAML front matter in plain block style and JSON with two-space indentation, and stores uploaded images as `src/assets/media/<file>` (docs/cms/architecture.md §4). The schemas accept all of the following; `core/tests/cms-tolerance.test.ts` re-parses the fixture after a simulated empty-value-stripping save, and `tools/cms/tests/decap-roundtrip.test.ts` checks real Decap output and a Decap-style rewrite of every sample client (one per template):
 
 - missing objects: `legalIds` and `tradition` default to all-null;
 - `familyOwned` as `"yes"` / `"no"` / `"unknown"`. This is also the form content files store, so agent-written content already matches what the CMS saves. Booleans are still accepted; the ledger records the parsed value (`true`/`false`/`null`);
@@ -852,59 +852,54 @@ The gate prints one line per violation with its id, file and field path, in Czec
 
 Online booking, payments, client portal, multi-tenant hosting and a custom CMS are out of scope (brief §5, test plan non-goals). Death notices are in scope since 2026-11-10 (§6.13, research funeral-ux.md §8), but without condolence comments, guest books, livestream embeds or anything else that needs a server. Online arrangement (`Online sjednání`) is deferred until a form backend exists.
 
-## 10. Hnátek: fact ledger seed (from the brief, not yet researched further)
+## 10. Ledger seed for a new client
 
-| Ledger key | Value | Status | Notes |
+`npm run client:new` writes `provenance/facts.json` with every key the launch check tracks (`collectTrackedFacts()` in `core/gate/launch-check.ts`), all `UNKNOWN`. `/site-research` then fills what the old website and the public registers say (`EXISTING_WEBSITE`, with source and date). Typical findings and the open item each one leaves:
+
+| Ledger key | Usually found | Status after research | Open item |
 | --- | --- | --- | --- |
-| `company.brandName` | Pohřebnictví Hnátek | EXISTING_WEBSITE | confirm logo/wordmark form (U22) |
-| `company.legalName` | Pohřebnictví Hnátek s.r.o. | EXISTING_WEBSITE | |
-| `company.legalIds.*` | – | UNKNOWN | U10 |
-| `company.tradition.publicWording` | "přibližně 40 let" (draft) | CLIENT_PROVIDED | approximate; not from incorporation date (U1) |
-| `company.tradition.foundedYear` | – | UNKNOWN | U1 |
-| `company.familyOwned` | true | CLIENT_PROVIDED | wording needs approval |
-| `contact.locations.vyskov.address` | Dědická ev.č. 38/22, 682 01 Vyškov | EXISTING_WEBSITE | "ev.č." form and map position to verify (U11) |
-| `contact.phones.office-main.number` | +420517352020 | EXISTING_WEBSITE | |
-| `contact.phones.office-mobile.number` | +420739404909 | EXISTING_WEBSITE | label to confirm |
-| `contact.phones.flowers.number` | +420731175835 | EXISTING_WEBSITE | U12 |
-| `contact.emails.office.address` | pohrebnictvi@vyskov.cz | EXISTING_WEBSITE | confirm still current/preferred (U20) |
-| `office-hours.weekly.weekdays` | Po–Pá 07:00–15:30, break 12:00–12:30 | EXISTING_WEBSITE | U8, U23 |
-| `office-hours.holidayNote` | – | UNKNOWN | U15 |
-| `emergency.phone` | +420720283499 | EXISTING_WEBSITE | |
-| `emergency.availability` | 24/7 | CLIENT_PROVIDED + EXISTING_WEBSITE | transport only, not the office |
-| `emergency.serviceArea` | – | UNKNOWN | U19 |
-| Founder / successor names, dates | – | UNKNOWN | never invent (U2, U3) |
-| Cadillac | used for funeral transport | CLIENT_PROVIDED | text mention needs approval; no image until a real photo is approved (U4) |
-| Services list, ceremony types | – | UNKNOWN until Phase 3 research | U14 |
-| Coffin catalogue | – | UNKNOWN | U13 |
-| Prices | – | none supplied | demo only (U6) |
+| `company.brandName`, `company.legalName` | old website, ARES | EXISTING_WEBSITE | U22 |
+| `company.legalIds.*` | ARES, commercial register | EXISTING_WEBSITE | U10 |
+| `company.tradition.publicWording` | the website's own phrase, quoted | EXISTING_WEBSITE | U1 |
+| `company.tradition.foundedYear` | rarely; never derived from incorporation | UNKNOWN | U1 |
+| `contact.locations.<id>.address` | contact page | EXISTING_WEBSITE | U11 |
+| `contact.phones.<id>.number` | contact page | EXISTING_WEBSITE | U8, U12 |
+| `contact.emails.<id>.address` | contact page | EXISTING_WEBSITE | U20 |
+| `office-hours.weekly.*` | contact page | EXISTING_WEBSITE | U8, U23 |
+| `office-hours.holidayNote` | rarely | UNKNOWN | U15 |
+| `emergency.phone`, `emergency.serviceArea` | header or contact page | EXISTING_WEBSITE / UNKNOWN | U19 |
+| Founder or successor names, dates | sometimes, as a story | not a ledger fact; never invented | U2, U3 |
+| Services, ceremony types | services page | content, not ledger | U14 |
+| Coffin and flower catalogue | sometimes | content, not ledger | U13 |
+| Prices | sometimes | content, always `demo` | U6 |
 
-## 11. Hnátek: uncertainty and sign-off register
+## 11. Client question register
 
-"Blocks" says what stage the item blocks: **P** = prototype, **L** = public launch. Nothing below blocks Phase 2, which uses neutral fixture content.
+The questions every client must answer before launch. `/site-research` lists the ones that apply in `notes/research.md`; `/site-revise` records the answers. "Blocks" says what stage the item blocks: **P** = prototype, **L** = public launch.
 
 | Id | Open item | Prototype-only handling | Blocks | Sign-off by |
 | --- | --- | --- | --- | --- |
-| U1 | Founding date and exact wording of "about 40 years" | `publicWording` drafted as "rodinná firma s tradicí přibližně 40 let", `DRAFT`; no year shown | L | client |
-| U2 | Whether and how to tell the succession story publicly | `o-nas.md` story section `placeholder: true` with neutral text that names no one | L | client |
-| U3 | Founder and successor names | not used anywhere | L (only if story uses names) | client |
-| U4 | Real photo of the Cadillac | no vehicle image; text mention only as `DRAFT` | L | client |
-| U5 | Image rights, asset files, logo | text wordmark; neutral placeholder graphics | L | client |
+| U1 | Founding date and the exact wording of the firm's tradition | `publicWording` only as the old website words it, `DRAFT`; no year shown | L | client |
+| U2 | Whether and how to tell the family or succession story publicly | `o-nas.md` story section `placeholder: true` with neutral text that names no one | L | client |
+| U3 | Founder and successor names | not used anywhere until confirmed | L (only if the story uses names) | client |
+| U4 | Real photos of vehicles, premises and people | no image until a real photo is approved; text mention only as `DRAFT` | L | client |
+| U5 | Image rights, asset files, logo | text wordmark; neutral placeholder graphics; `rightsConfirmed: false` | L | client |
 | U6 | Real price list | demo prices (`status: "demo"`), visibly marked; otherwise `visible: false` | L | client |
-| U7 | Procedural/legal guidance correctness | drafted from general knowledge, marked "Neověřený text"; sources listed | L | named reviewer (client or adviser) |
-| U8 | Re-verification of all contact details and hours | use existing-website values | L | client |
-| U9 | Contact form data handling, privacy page, cookies | Hnátek: form on for testing on Netlify only (Netlify Forms); privacy page drafted as `placeholder`, so production stays blocked | L (if form, embed or analytics enabled) | client |
-| U10 | IČO, DIČ, registered office, commercial register entry; confirm § 435 ZOK duty | `[Doplnit]` markers | L | client (public registers may be consulted in Phase 3, then confirmed) |
-| U11 | Address form "ev.č. 38/22", map coordinates, parking/access | address verbatim; map as link only, no coordinates | L | client |
-| U12 | Flowers: in-house or partner florist; who answers +420 731 175 835 | neutral wording "Objednávky květin" | L | client |
-| U13 | Coffin catalogue: does the existing site have one, rights, availability | placeholder entries with placeholder images | L | client |
-| U14 | Exact services and ceremony types offered; cremation partner | services from Phase 3 research, `EXISTING_WEBSITE`; nothing extra invented | L | client |
+| U7 | Procedural and legal guidance correctness | drafted from general knowledge, marked "Neověřený text"; sources listed | L | named reviewer (client or adviser) |
+| U8 | Re-verification of all contact details and hours | old-website values | L | client |
+| U9 | Contact form data handling, privacy page, cookies | form only for testing (Netlify Forms); privacy page `placeholder`, so production stays blocked | L (if form, embed or analytics enabled) | client |
+| U10 | IČO, DIČ, registered office, commercial register entry; § 435 ZOK duty | register values as `EXISTING_WEBSITE`, or `[Doplnit]` markers | L | client |
+| U11 | Address form, map position, parking and access | address verbatim; map as link only, no coordinates | L | client |
+| U12 | Flowers: in-house or partner florist; who answers the flowers number | neutral wording "Objednávky květin" | L | client |
+| U13 | Coffin catalogue: existence, rights, availability | placeholder entries with placeholder images | L | client |
+| U14 | Exact services and ceremony types; cremation partner | services from research, nothing extra invented | L | client |
 | U15 | Holiday closures; what callers should do outside office hours (non-transport) | `holidayNote` null, `outsideHoursNote` null | L | client |
 | U16 | VAT payer status (price notes "včetně DPH") | demo price notice only | L (with pricing) | client |
 | U17 | Domain, hosting, GitHub owner, CMS user accounts | `siteUrl: https://example.invalid` | L | client |
 | U18 | Licence terms for template code at handover | – | handover | business owner of template system |
 | U19 | Emergency transport: service area, call handling | `serviceArea` null | L | client |
-| U20 | E-mail `pohrebnictvi@vyskov.cz` still the preferred address | use as is | L | client |
-| U21 | Analytics (none planned) and map embed consent | no analytics; map link only | L | client |
-| U22 | Brand name and logo treatment. **Update 2026-11-05:** the project owner supplied a new logo design, kept as a reference mockup in `Hnátek H · H ve věnci s plamenem-html/`: an emblem (an H with a mourning drape inside a wreath, topped by a candle flame), a "HNÁTEK" wordmark in Bodoni Moda with "POHŘEBNICTVÍ · VYŠKOV" in Jost, a horizontal version on dark green, and two icon versions. Colours: ink `#1F3D2E`, wreath `#2E5A42`, flame `#C9A44A`, drape `#9EA3A1`, background `#F3F3EF`. Still open: whether the client has approved it, and what rights terms apply. | Phase 3: export a static SVG with the colours fixed and the wordmark converted to outlines, plus favicon and icon sizes; store it in `clients/hnatek/assets/media/` as `source: "client"`, `depicts: "actual-business"`. Until then, use the text wordmark. | L | client |
-| U23 | Are office phones answered during the 12:00–12:30 break? | show the break as published | L | client |
-| U24 | Old-site URL structure for redirects | none | L | Phase 3 research |
+| U20 | Preferred e-mail address | old-website address | L | client |
+| U21 | Analytics and map embed consent | no analytics; map link only | L | client |
+| U22 | Brand name and logo treatment; approval and rights of a new logo or brand board | text wordmark until the brand package is in `clients/<id>/brand/` | L | client |
+| U23 | Are office phones answered during a published break? | show the break as published | L | client |
+| U24 | Old-site URL structure for redirects | none | L | research |

@@ -1,5 +1,5 @@
 // Template C manifest (template-contract §3). Read by core (G-005), the CMS generator and QA.
-// Design: docs/designs/nocni-linka/ (round-2 board F); plan: docs/notes/s6-nocni-linka.md.
+// Design: round-2 board F (the values live in src/styles/global.css).
 import type { TemplateManifest } from "@core/content/view-models.ts";
 
 const manifest = {

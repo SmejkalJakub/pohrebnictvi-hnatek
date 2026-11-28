@@ -1,6 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import type { TemplateManifest } from "../../../core/content/config.ts";
 import { splitFrontmatter } from "../../../core/content/snapshot.ts";
@@ -21,32 +21,27 @@ import {
   type DecapField,
 } from "../decap-config.ts";
 import { generateDecapConfigForSite } from "../generate.ts";
+import { SAMPLE_CLIENTS, removeSampleClients, scaffoldSampleClients } from "./sample-clients.ts";
 import {
   PLACEHOLDER_VALUE,
   defaultPublishing,
   PublishingSettings,
   publishingConflicts,
-  readPublishing,
   resolvePublishing,
 } from "../settings.ts";
 
 /** Optional collections a site turns on in its site.config features, in menu order. */
 const OPTIONAL_TYPES = ["notices", "faq", "people", "documents"];
-/**
- * The Hnátek prototypes and the optional collections and singletons each turns on. None of them
- * has optional collections since 2026-11-14 (hnatek-c and hnatek-e dropped their fictional trial
- * content); the neutral fixture covers those below.
- */
-const CLIENTS: { id: string; template: string; optional: string[]; singletons: string[] }[] = [
-  { id: "hnatek", template: "rodinna-tradice", optional: [], singletons: [] },
-  { id: "hnatek-b", template: "dustojna-jednoduchost", optional: [], singletons: [] },
-  { id: "hnatek-c", template: "nocni-linka", optional: [], singletons: [] },
-  { id: "hnatek-d", template: "rodinny-rozhovor", optional: [], singletons: [] },
-  { id: "hnatek-e", template: "krok-za-krokem", optional: [], singletons: [] },
-  { id: "hnatek-f", template: "zpravodaj", optional: [], singletons: [] },
-  { id: "hnatek-g", template: "lide-a-misto", optional: [], singletons: ["places"] },
-  { id: "hnatek-h", template: "v-kapse", optional: [], singletons: [] },
-];
+/** One freshly scaffolded client per template (sample-clients.ts); G turns on its places set. */
+const CLIENTS = SAMPLE_CLIENTS;
+const SAMPLE_ROOT = await scaffoldSampleClients();
+afterAll(async () => {
+  await removeSampleClients(SAMPLE_ROOT);
+});
+
+function clientDir(id: string): string {
+  return path.join(SAMPLE_ROOT, id);
+}
 
 const SITE_ID = "7b0c6a52-1f39-4c55-9a7e-2d1f0b8f4e11";
 
@@ -57,7 +52,7 @@ function settings(overrides: Partial<PublishingSettings> = {}): PublishingSettin
 async function clientConfig(id: string, template: string, publishing = settings()) {
   return generateDecapConfigForSite({
     templateId: template,
-    siteRoot: path.join(REPO_ROOT, "clients", id),
+    siteRoot: clientDir(id),
     configFile: null,
     publishing,
   });
@@ -149,10 +144,14 @@ describe.each(CLIENTS)("Decap config for $id ($template)", ({ id, template, opti
     if (!("files" in pages)) {
       throw new Error("pages must be a files collection");
     }
-    const existing = (await readdir(path.join(REPO_ROOT, "clients", id, "src", "content", "pages"))).map(
+    const existing = (await readdir(path.join(clientDir(id), "src", "content", "pages"))).map(
       (name) => name.replace(/\.md$/, ""),
     );
-    const expected = existing.filter((pageId) => manifest.pageFields[pageId] !== undefined);
+    // Pages of a feature that is still off (notices, guest and pre-planning pages) stay hidden.
+    const featurePages = ["oznameni", "pro-ucastniky", "pohreb-predem"];
+    const expected = existing.filter(
+      (pageId) => manifest.pageFields[pageId] !== undefined && !featurePages.includes(pageId),
+    );
     expect(pages.files.map((file) => file.name).sort()).toEqual(expected.sort());
     for (const file of pages.files) {
       const visible = file.fields.filter((field) => field.widget !== "hidden").map((field) => field.name);
@@ -242,7 +241,7 @@ describe.each(CLIENTS)("Decap config for $id ($template)", ({ id, template, opti
 
   it("declares every key the client's content holds, so a save keeps it", async () => {
     const { config } = await clientConfig(id, template);
-    const contentDir = path.join(REPO_ROOT, "clients", id, "src", "content");
+    const contentDir = path.join(clientDir(id), "src", "content");
     const missing: string[] = [];
     const check = (data: unknown, fields: DecapField[], where: string): void => {
       if (typeof data !== "object" || data === null || Array.isArray(data)) {
@@ -270,7 +269,7 @@ describe.each(CLIENTS)("Decap config for $id ($template)", ({ id, template, opti
       }
       if ("files" in entry) {
         for (const file of entry.files) {
-          const source = await readFile(path.join(REPO_ROOT, "clients", id, file.file), "utf8");
+          const source = await readFile(path.join(clientDir(id), file.file), "utf8");
           let data: unknown;
           if (file.file.endsWith(".json")) {
             data = JSON.parse(source);
@@ -311,26 +310,32 @@ describe.each(["nocni-linka", "krok-za-krokem"])("Decap config for the neutral f
   });
 });
 
-describe("the two Hnátek variants", () => {
+describe("two client sites", () => {
   it("get template-specific configs from one generator", async () => {
-    const a = await clientConfig("hnatek", "rodinna-tradice");
-    const b = await clientConfig("hnatek-b", "dustojna-jednoduchost");
+    const a = await clientConfig("ukazka-a", "rodinna-tradice");
+    const b = await clientConfig("ukazka-b", "dustojna-jednoduchost");
     expect(a.yaml).toContain("generated for template rodinna-tradice");
     expect(b.yaml).toContain("generated for template dustojna-jednoduchost");
   });
 
-  it("have separate publishing settings on Netlify, nothing shared", async () => {
-    const a = await readPublishing(path.join(REPO_ROOT, "clients", "hnatek"));
-    const b = await readPublishing(path.join(REPO_ROOT, "clients", "hnatek-b"));
-    expect(a?.hosting.provider).toBe("netlify");
-    expect(b?.hosting.provider).toBe("netlify");
+  it("with separate publishing settings on Netlify share nothing", () => {
+    const a = settings({
+      repository: "agency/ukazka-a-web",
+      decapbridge: { ...settings().decapbridge, siteId: SITE_ID },
+      hosting: { provider: "netlify", siteId: "11111111-2222-4333-8444-555555555555" },
+    });
+    const b = settings({
+      repository: "agency/ukazka-b-web",
+      decapbridge: { ...settings().decapbridge, siteId: "9c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f" },
+      hosting: { provider: "netlify", siteId: "66666666-7777-4888-9999-aaaaaaaaaaaa" },
+    });
     expect(
       publishingConflicts(
         [
-          { id: "hnatek", settings: a as PublishingSettings },
-          { id: "hnatek-b", settings: b as PublishingSettings },
+          { id: "ukazka-a", settings: a },
+          { id: "ukazka-b", settings: b },
         ],
-        "SmejkalJakub/pohrebnictvi-hnatek",
+        "agency/funeral-site-system",
       ),
     ).toEqual([]);
   });
@@ -384,15 +389,15 @@ describe("publishing settings", () => {
     const parse = (siteId: string) =>
       PublishingSettings.safeParse({ ...settings(), hosting: { provider: "netlify", siteId } }).success;
     expect(parse(SITE_ID)).toBe(true);
-    expect(parse("hnatek")).toBe(true);
-    expect(parse("Hnatek Web")).toBe(false);
-    expect(parse("hnatek; rm -rf /")).toBe(false);
+    expect(parse("novak-brno")).toBe(true);
+    expect(parse("Novak Web")).toBe(false);
+    expect(parse("novak; rm -rf /")).toBe(false);
   });
 
   it("refuses the agency source repository as a CMS target", () => {
     const problems = publishingConflicts(
-      [{ id: "a", settings: { ...base, repository: "SmejkalJakub/pohrebnictvi-hnatek" } }],
-      "smejkaljakub/pohrebnictvi-hnatek",
+      [{ id: "a", settings: { ...base, repository: "Agency/Funeral-Site-System" } }],
+      "agency/funeral-site-system",
     );
     expect(problems[0]).toContain("agency source repository");
   });

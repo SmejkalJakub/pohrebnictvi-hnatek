@@ -106,7 +106,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ### 2.1 Chrome
 
-- **Utility strip (all pages, top):** a full-width dark band (ink on paper, inverted) with one line: "Nonstop převoz zesnulých · +420 720 283 499" as a `tel:` link. On mobile it is a compact single line with a "Volat" affordance. It is sticky on mobile only, about 44 px high.
+- **Utility strip (all pages, top):** a full-width dark band (ink on paper, inverted) with one line: "Nonstop převoz zesnulých · +420 000 000 199" as a `tel:` link. On mobile it is a compact single line with a "Volat" affordance. It is sticky on mobile only, about 44 px high.
 - **Header:** a centred wordmark or logo above a centred horizontal text navigation, separated by a hairline rule, in the style of a classic letterhead. On mobile, the centred wordmark sits beside a "Menu" text button, and the menu opens as a full-height list in the normal flow, not as an overlay drawer.
 - **Footer:** "rich letter" footer in three columns on desktop: address and map link | office hours (own heading) | a **separately headed** nonstop transport block. Below that sit the legal identifiers (IČO, register entry) in small type.
 - **Options:** `heroVariant` is `photo-right` (uses the hero image when one is approved, otherwise falls back to the typographic panel) or `typographic`. With `emergencyEmphasis: "high"`, the utility strip becomes sticky on desktop too, uses a larger number, and the hero gains an inline emergency line under the lead.
@@ -130,7 +130,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 - **Palette `ivory-olive`:** same neutrals, accent `#4F5A3A` (6.6:1 on paper).
 - **Palette `ivory-forest`:** same neutrals, accent `#1F3D2E` (10.7:1 on paper). Added in S3 to harmonise with green client logos (§8).
 - **Type, `garamond-source` (default):** EB Garamond for display and headings (H1 clamp 2.25–3.5 rem), Source Sans 3 for body text at 1.125 rem/1.65.
-- **Type, `literata`:** Literata for headings and body. It replaced the planned `cormorant-literata` pair: in S3, Cormorant Garamond placed Czech accents visibly off the letter in Chrome (í, ř, ž), so it was dropped. See `docs/notes/s3-rodinna-tradice.md`.
+- **Type, `literata`:** Literata for headings and body. It replaced the planned `cormorant-literata` pair: in S3, Cormorant Garamond placed Czech accents visibly off the letter in Chrome (í, ř, ž), so it was dropped.
 - **Layout grid:** 12 columns with a narrow text column (max 38 rem) offset from the margin. Asymmetry is intentional.
 - **Imagery:** fewer but larger images with warm natural light; captions always visible.
 - **Ornament:** hairline rules, small caps section labels ("SLUŽBY"), a drop cap on O nás only. No icons except the phone glyph in the utility strip.
@@ -145,7 +145,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ### 3.1 Chrome
 
-- **Header:** sticky on all widths. The logo sits left. On the right is the navigation on desktop, followed by a **persistent emergency button** "Nonstop převoz · 720 283 499" (filled accent, white text). In `high` emphasis the button shows the full number on every width and gets a second line, "24 hodin denně".
+- **Header:** sticky on all widths. The logo sits left. On the right is the navigation on desktop, followed by a **persistent emergency button** "Nonstop převoz · 000 000 199" (filled accent, white text). In `high` emphasis the button shows the full number on every width and gets a second line, "24 hodin denně".
 - **Mobile action bar:** a fixed **bottom bar** with two equal buttons: "Nonstop převoz" (`tel:` emergency, filled) and "Kancelář" (`tel:` main office, outlined). The page reserves bottom padding for the bar. The header shows only the logo and a "Menu" button, and the menu drops down below the header.
 - **Footer:** compact, in two rows: contact facts in a single line group, and the legal identifiers. The emergency CTA is not repeated in the footer because the bar or header is always present, but it is repeated on the contact page.
 
@@ -153,7 +153,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 | Page | Composition |
 | --- | --- |
-| **Home** | (1) **Practical hero**: H1 and a one-sentence lead, then a **two-tier CTA block**: primary emergency call (large) and a secondary line "Kancelář: Po–Pá 7:00–15:30 · +420 517 352 020". The default `heroVariant` is `text-only`; `text-with-image` places a modest 3:2 image *below* the CTA block, never before it. (2) **"Co dělat jako první"**: the "Kde blízký člověk zemřel?" button grid linking into the filtered guide when guidance names situations; otherwise 3–4 numbered steps from guidance with `phase: first-hours`, as a horizontal stepper on desktop and a vertical list on mobile. Both end with a link to the full guide. (3) **Services index**: a two-column list (`<ul>` of title, summary and link to the detail page), grouped by category headings, with no images. (4) **Contact summary**: a compact three-cell info row (address, office hours, phones) separated by vertical rules, not cards. (5) **Family background**: a short excerpt and a link, placed last by default. |
+| **Home** | (1) **Practical hero**: H1 and a one-sentence lead, then a **two-tier CTA block**: primary emergency call (large) and a secondary line "Kancelář: Po–Pá 7:00–15:30 · +420 000 000 101". The default `heroVariant` is `text-only`; `text-with-image` places a modest 3:2 image *below* the CTA block, never before it. (2) **"Co dělat jako první"**: the "Kde blízký člověk zemřel?" button grid linking into the filtered guide when guidance names situations; otherwise 3–4 numbered steps from guidance with `phase: first-hours`, as a horizontal stepper on desktop and a vertical list on mobile. Both end with a link to the full guide. (3) **Services index**: a two-column list (`<ul>` of title, summary and link to the detail page), grouped by category headings, with no images. (4) **Contact summary**: a compact three-cell info row (address, office hours, phones) separated by vertical rules, not cards. (5) **Family background**: a short excerpt and a link, placed last by default. |
 | **Jak postupovat** | **Phased guide**, opened by a grid of large signage buttons "Kde blízký člověk zemřel?" that filter the steps (template-contract §6, guided guidance). Guidance is grouped under phase headings ("V prvních hodinách", "V následujících dnech", "Příprava pohřbu", "Po pohřbu"), numbered by visible phase. Each entry is a compact block with its summary, an expandable `<details>` body, a ruled "Krok za krokem" list (§1.3), the `contactPrompt` button and a "Další krok" link. A "Vytisknout" print stylesheet is included. Updated 2026-11-09 for older readers. |
 | **Služby** | **Index plus detail pages** (`serviceDetailPages: true`). The index is the same list as on home, with full grouping; every item is one large tappable row (title, summary, chevron), and the page ends with "Nevíte, kterou službu potřebujete?" and the call tier. Every detail page uses the same structure: H1, summary, "Co zahrnuje" (body), a "Související ceny" link if a `priceGroupId` exists, and a side box with office contacts. |
 | **Rakve** | A uniform catalogue grid (3/2/1 columns) of 4:3 thumbnails with name, material and code underneath. Equal heights; no captions over images. |
@@ -177,7 +177,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ## 3a. Template C: Noční linka (the night line)
 
-**Status:** built 2026-11-10 (S6, `docs/notes/s6-nocni-linka.md`) from the approved round-2 design F in `docs/designs/nocni-linka/`.
+**Status:** built 2026-11-10 (S6) from the approved round-2 design F.
 
 **Concept:** for the person who opens the site at two in the morning. Dark, quiet and very large. On desktop a sticky side rail holds the name, the nonstop number and the navigation; the content scrolls beside it as single statements (muted kicker, one large heading, a sentence or two, one link). Nothing competes with the number: amber is used for it and for nothing else.
 
@@ -203,7 +203,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ### 3a.3 Visual system
 
-- **Palette `noc`:** ground `#121614`, rail `#1B211E`, ink `#F1EEE6`, muted `#B9BDB5`, signal (amber, nonstop number only) `#F0B54A`, rule `#6F7771`. **`grafit`:** `#1C1D20`, `#25272B`, `#F2F1EE`, `#BDBEC2`, `#E9A77A`, `#75777C`. Contrast in `docs/notes/s6-nocni-linka.md`.
+- **Palette `noc`:** ground `#121614`, rail `#1B211E`, ink `#F1EEE6`, muted `#B9BDB5`, signal (amber, nonstop number only) `#F0B54A`, rule `#6F7771`. **`grafit`:** `#1C1D20`, `#25272B`, `#F2F1EE`, `#BDBEC2`, `#E9A77A`, `#75777C`.
 - **Type:** one grotesque, 400/700; body 20 px, lead 24, H1 76/40 (1280/375), statement H2 56–60/30–34.
 - **Separation:** darkness and space; one 1 px rule at the top of each statement. No cards, boxes, icons, radius, photos on home, light sections or a second accent. Print is always light.
 
@@ -213,7 +213,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ## 3b. Template D: Rodinný rozhovor (the family conversation)
 
-**Status:** built 2026-11-13 as template F (S9, `docs/notes/s9-rodinny-rozhovor.md`) from the approved round-2 design I in `docs/designs/rodinny-rozhovor/`; ported to main on 2026-11-14 as template **D**, replacing `dve-cesty` (owner's decision), and brought up to §1.1–§1.4: brand profile, the signature below, a guided list instead of checklists, the live office status and the homepage photos.
+**Status:** built 2026-11-13 as template F (S9) from the approved round-2 design I; ported to main on 2026-11-14 as template **D**, replacing `dve-cesty` (owner's decision), and brought up to §1.1–§1.4: brand profile, the signature below, a guided list instead of checklists, the live office status and the homepage photos.
 
 **Concept:** for a small family firm that wants the site to sound like the first phone call with them. Every heading is a question the family asks, answered in two or three plain sentences; the answer to the first question is the nonstop number. Full-bleed warm colour fields (cream and sand, deep clay only for the nonstop) do all the separating; commissioned pen drawings replace photographs, and the only photograph is the people.
 
@@ -239,7 +239,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ### 3b.3 Visual system
 
-- **`hlina` (default):** ground `#F6EFE4`, band `#E9D9C2`, deep `#5A2E22`, ink `#2B211C`, muted `#5E5047`, rule `#9A8670`. **`med`:** `#F7F1E3`, `#EBDDB8`, `#3F3A2A`, `#2A2619`, `#5C5543`, `#968A6C`. Contrast in `docs/notes/s9-rodinny-rozhovor.md`.
+- **`hlina` (default):** ground `#F6EFE4`, band `#E9D9C2`, deep `#5A2E22`, ink `#2B211C`, muted `#5E5047`, rule `#9A8670`. **`med`:** `#F7F1E3`, `#EBDDB8`, `#3F3A2A`, `#2A2619`, `#5C5543`, `#968A6C`.
 - **Type:** Alegreya 400/700 for all text (or Gelasio), Alegreya Sans 500 only for nav and labels; body 21 / 1.55, answer lead 30, H1 64 / 36, H2 44 / 30.
 - **Separation:** full-bleed colour fields only. No lines between sections, no cards, boxes, shadows, rounded corners or icons; tables are borderless.
 - **With a brand** (§1.2): the deep field takes the brand's primary, cream the ground, sand a tint of the primary; the brand's display font sets the questions at weight 600, its body font the answers and labels.
@@ -251,7 +251,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ## 3c. Template E: Krok za krokem (step by step)
 
-**Status:** built 2026-11-14 (S12, `docs/notes/s12-krok-za-krokem.md`) from direction E1 of the owner's canvas (`docs/designs/krok-za-krokem/`). It replaces `ticha-krajina` (Tichá krajina, built 2026-11-13). The owner retired Tichá krajina on 2026-11-14, together with D Dvě cesty.
+**Status:** built 2026-11-14 (S12) from direction E1 of the owner's canvas. It replaces `ticha-krajina` (Tichá krajina, built 2026-11-13). The owner retired Tichá krajina on 2026-11-14, together with D Dvě cesty.
 
 **Concept:** the visitor never has to look for what comes next. **The home page is the guide itself.** One calm vertical thread runs from "V prvních hodinách" to "Po pohřbu", with a gold ring at every stop. Beside each ring is the content of that stop: what happens, a short numbered list, and the firm's part. Photographs stand at the stop they belong to. Prices and the family follow on a soft sage band, and a deep footer carries the nonstop line again. The aim is informative but designed, calm and simple.
 
@@ -363,7 +363,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ### 3c.3 Visual system
 
-**Palettes.** Contrast is in `docs/notes/s12-krok-za-krokem.md`; all text is at least 5.8:1.
+**Palettes.** All text is at least 5.8:1.
 
 | Role | `salvej` (sage) | `modrava` |
 | --- | --- | --- |
@@ -404,7 +404,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ## 3e. Template F: Zpravodaj (the local newsletter)
 
-**Status:** built 2026-11-15 (S13, `docs/notes/s13-zpravodaj.md`) from direction F of the owner's round 3 canvas (`docs/designs/zpravodaj/`), chosen together with H "V kapse".
+**Status:** built 2026-11-15 (S13) from direction F of the owner's round 3 canvas, chosen together with H "V kapse".
 
 **Concept:** a calm local newsletter from the firm. **The home is a front page set in columns:** a masthead with a live dateline, a double rule and the section names in letter-spaced capitals; a lead article with an italic standfirst and a drop cap; a side column with the one green nonstop box, "Kancelář dnes" and the page's own index; the first steps as the main story with the office as a press photo; short notes, picture columns and briefs between rules in ink; a colophon "Vydává …". Never a price list or a menu: every block is a short article.
 
@@ -457,7 +457,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ## 3d. Template G: Lidé a místo (people and places)
 
-**Status:** built 2026-11-13 (S11, `docs/notes/s11-lide-a-misto.md`) from the approved direction D2 in `docs/designs/lide-a-misto/`.
+**Status:** built 2026-11-13 (S11) from the approved direction D2.
 
 **Concept:** the firm introduced through its real people and places, as a documentary photo essay with **numbered captions**. Every photo is a figure "01 Name. One sentence." with an optional muted address line, numbered per page in reading order; the same numbers survive without photos as a numbered list of places or a numbered table of people, so a page reads complete with no photo at all. Two-digit numerals mean a figure or a place, nothing else; steps use green single digits. Rules, not boxes: a 3 px ink rule above every block, 1 px rules between rows.
 
@@ -485,7 +485,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ### 3d.3 Visual system
 
-- **Colour:** ground `#F7F7F4`, ink `#161616`, muted `#3F3F3F`, green `#1F4D45` (number, step numerals, picked row, high strip). Contrast in `docs/designs/lide-a-misto/README.md`.
+- **Colour:** ground `#F7F7F4`, ink `#161616`, muted `#3F3F3F`, green `#1F4D45` (number, step numerals, picked row, high strip).
 - **Type:** Archivo (variable weight; the width axis is not shipped, s11 §10 point 8), 700 for headings, numbers and names, 400 for body 18 / 1.55; figure numerals bold and tabular.
 - **Separation:** 3 px ink rules over blocks, 1 px rules between rows and under section heads; a 360 px label column on inner pages. No cards, tints, shadows or radius.
 
@@ -495,7 +495,7 @@ The owner's verdict: some homepages "feel like a restaurant menu": long columns 
 
 ## 3e. Template H: V kapse (in your pocket)
 
-**Status:** built 2026-11-15 (S14, `docs/notes/s14-v-kapse.md`) from the owner's canvas direction "V kapse" (`docs/designs/v-kapse/`).
+**Status:** built 2026-11-15 (S14) from the owner's canvas direction "V kapse".
 
 **Concept:** the site as an app in your pocket. The home asks one question, "S čím vám můžeme pomoct?", and offers large rounded rows with one-line hints; the visitor taps a row and the short answer opens in place. On desktop the open answer stands in a white rounded panel beside the rows (master–detail); on the phone it opens under its row (accordion). One answer is open at a time, the first ("Někdo právě zemřel") on arrival. Every inner page speaks the same language: rows that open (guide steps, services, questions) and white rounded panels (contact, prices, catalogues).
 
@@ -536,14 +536,14 @@ A · Rodinná tradice                     B · Důstojná jednoduchost
 ┌───────────────────────────────┐       ┌───────────────────────────────┐
 │▓ Nonstop převoz zesnulých  ☎ ▓│ sticky│ [Logo]                 Menu ☰ │ sticky
 ├───────────────────────────────┤       ├───────────────────────────────┤
-│      POHŘEBNICTVÍ HNÁTEK      │       │ Pohřební služba ve Vyškově    │
+│      POHŘEBNICTVÍ NOVÁK       │       │ Pohřební služba v Brně        │
 │ ─────────────────── Menu ──── │       │ Pomůžeme vám zařídit vše…     │
 │                               │       │ ┌───────────────────────────┐ │
 │ Důstojné rozloučení           │       │ │ ☎ Nonstop převoz zesnulých│ │
-│ v rodinném duchu              │       │ │   +420 720 283 499        │ │
+│ v rodinném duchu              │       │ │   +420 000 000 199        │ │
 │ (serif H1, lead paragraph)    │       │ └───────────────────────────┘ │
 │                               │       │ Kancelář Po–Pá 7:00–15:30     │
-│ ── RODINNÁ TRADICE ──         │       │ +420 517 352 020              │
+│ ── RODINNÁ TRADICE ──         │       │ +420 000 000 101              │
 │ přibližně 40 let …            │       │ ───────────────────────────── │
 │ ───────────────────────────── │       │ Co dělat jako první           │
 │ Náš příběh (long paragraph)   │       │ 1  …                          │
@@ -608,13 +608,13 @@ Score each dimension 0–3. 0 = same structure; 1 = cosmetic difference only; 2 
 
 ## 8. Client brand assets vs template palettes
 
-A client logo arrives with its own colours. For Hnátek (U22) these are dark forest green `#1F3D2E` and `#2E5A42` with gold `#C9A44A`. Template options must be able to harmonise with them, without per-client CSS overrides:
+A client logo arrives with its own colours (U22), e.g. a dark forest green `#1F3D2E` and `#2E5A42` with gold `#C9A44A` and grey `#9EA3A1`. Template options must be able to harmonise with them, without per-client CSS overrides:
 
 - **B** already fits: `slate-forest` (accent `#2F5446`) is close to the logo green.
-- **A**'s default umber accent would clash with a green logo. Phase 3 should therefore choose `ivory-olive`, or S3 should add a declared `ivory-forest` palette (accent `#1F3D2E`, 10.7:1 on paper). This is a template-level option, available to every client, not a Hnátek exception.
+- **A**'s default umber accent would clash with a green logo. For such a client, choose `ivory-olive` or the declared `ivory-forest` palette (accent `#1F3D2E`, 10.7:1 on paper). This is a template-level option, available to every client, not a per-client exception.
 - The gold `#C9A44A` (2.1:1) and grey `#9EA3A1` (2.3:1) are fine *inside the logo*, because logotypes are exempt from contrast requirements. They must not be reused for text or UI controls on light backgrounds.
-- The mockup loads Bodoni Moda and Jost from Google Fonts. Websites built from it must not: the logo ships as an outlined SVG, so the site needs neither font. If a template wants either font for headings, it must be added as a declared, self-hosted font pair, with latin-ext coverage verified (Á, Ř, Í).
-- The mockup's "POHŘEBNICTVÍ · VYŠKOV" line names a place. That is the client's call, and multi-location wording is out of scope.
+- A logo mockup may load its fonts from Google Fonts (e.g. Bodoni Moda and Jost). Websites built from it must not: the logo ships as an outlined SVG, so the site needs neither font. If a template wants such a font for headings, it must be added as a declared, self-hosted font pair, with latin-ext coverage verified (Á, Ř, Í).
+- A logo line that names a place (e.g. "POHŘEBNICTVÍ · BRNO") is the client's call, and multi-location wording is out of scope.
 
 ## 9. Within-template variation (for the later second synthetic business)
 

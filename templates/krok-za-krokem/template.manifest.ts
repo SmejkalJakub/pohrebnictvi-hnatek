@@ -1,6 +1,6 @@
 // Template E manifest (Krok za krokem; replaces Tichá krajina 2026-11-14) (template-contract §3).
 // Read by core (G-005), the CMS generator and QA.
-// Design: docs/designs/krok-za-krokem/ (direction E1); plan and results: docs/notes/s12-krok-za-krokem.md.
+// Design: direction E1 (the values live in src/styles/global.css).
 import type { TemplateManifest } from "@core/content/view-models.ts";
 
 const fullPage = ["title", "navLabel", "metaTitle", "metaDescription", "lead", "body"] as const;

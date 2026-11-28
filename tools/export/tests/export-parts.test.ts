@@ -518,7 +518,7 @@ describe("secret scan", () => {
     const root = await mkdtemp(path.join(os.tmpdir(), "secrets-"));
     temporary.push(root);
     await writeTree(root, {
-      "src/content/pages/home.md": "---\ntitle: Úvod\n---\nTelefon +420517352020.\n",
+      "src/content/pages/home.md": "---\ntitle: Úvod\n---\nTelefon +420555123456.\n",
       "public/admin/config.yml": "backend:\n  repo: DOPLNIT/DOPLNIT\n",
       ".env.example": `GITHUB_TOKEN=ghp_${"a".repeat(36)}\n`,
       "notes.md": `token github_pat_${"B".repeat(60)}\n`,

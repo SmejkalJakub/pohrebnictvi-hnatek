@@ -732,7 +732,7 @@ function landscapesFile(): DecapFile {
         str("place", "Místo", {
           required: true,
           max: 120,
-          hint: "Kde fotografie vznikla. Příklad: Drahanská vrchovina nad Vyškovem.",
+          hint: "Kde fotografie vznikla. Příklad: Les nad městem, cesta ke hřbitovu.",
         }),
       ],
       { min: 0, max: MAX_LANDSCAPES, summary: "{{fields.place}}", hint: LANDSCAPES_HELP },
@@ -762,7 +762,7 @@ function placesFile(): DecapFile {
       "Místa",
       [
         str("name", "Název místa", { required: true, max: 80, hint: "Příklad: Kancelář na náměstí." }),
-        str("address", "Adresa nebo upřesnění", { max: 120, hint: "Příklad: Náměstí 12, Vyškov." }),
+        str("address", "Adresa nebo upřesnění", { max: 120, hint: "Příklad: Náměstí 12, Vzorov." }),
         str("note", "Jedna věta o místě", {
           max: 160,
           hint: "Příklad: Tady spolu vše domluvíme, bez spěchu.",
@@ -1273,7 +1273,7 @@ function noticesCollection(manifest: TemplateManifest): DecapFolderCollection {
           ),
           date("date", "Datum obřadu"),
           str("time", "Čas obřadu (HH:MM)", { pattern: TIME }),
-          str("placeName", "Místo obřadu", { max: 120, hint: "Např. Smuteční síň Vyškov." }),
+          str("placeName", "Místo obřadu", { max: 120, hint: "Např. Smuteční síň Vzorov." }),
           str("address", "Adresa místa", { max: 200 }),
           str("mapUrl", "Odkaz na mapu", { pattern: HTTP_URL }),
         ],

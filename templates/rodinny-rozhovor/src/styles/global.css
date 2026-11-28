@@ -2,7 +2,7 @@
  * Template F "Rodinný rozhovor": every section is a full-bleed colour field with the family's
  * question and a short answer. Fields (cream, sand, the first one deep clay) do all the
  * separating: no rules between sections, no cards, boxes, shadows, rounded corners or icons.
- * Exact values: docs/designs/rodinny-rozhovor/html/*.html and tokens.json.
+ * Exact values from the approved design (round-2 board I).
  */
 
 /* ---------------------------------------------------------------------------
@@ -55,7 +55,7 @@
 
 /* ---------------------------------------------------------------------------
  * Brand profile (template-contract §8a). The conversation keeps its shape; the brand recolours
- * it: the deep answer field takes the brand's primary (Hnátek: forest green, ivory text), cream
+ * it: the deep answer field takes the brand's primary (e.g. forest green with ivory text), cream
  * is the board's ground and the sand fields a soft tint of the primary. The secondary (gold) is
  * an ornament only, never text. Brand fonts replace the serif and the label sans.
  * ------------------------------------------------------------------------- */

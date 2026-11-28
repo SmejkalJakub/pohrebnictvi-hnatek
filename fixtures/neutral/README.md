@@ -1,6 +1,6 @@
 # Neutral fixture: "Pohřební služba Vzor"
 
-A **fictional** business used to develop and test templates (phase-2-plan S1). Nothing here describes a real company.
+A **fictional** business used to develop and test templates. Nothing here describes a real company.
 
 - Every page and entry is `placeholder: true`, every price is `status: "demo"`, and every image is a neutral placeholder (`source: "placeholder"`).
 - Phone numbers use the pattern `+420000000xxx`. It passes the schema, but `000` is not an allocated Czech number range, so the numbers cannot reach anyone.

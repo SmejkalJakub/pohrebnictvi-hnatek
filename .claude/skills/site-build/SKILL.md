@@ -26,7 +26,7 @@ Read first: `clients/<id>/provenance/facts.json`, `clients/<id>/notes/research.m
 
 ## 1. Content from the ledger
 
-- `src/content/site/company.json`, `contact.json`, `office-hours.json`, `emergency.json`: replace the skeleton values with ledger values. Rename list `id`s to the ledger ids (e.g. `vzorov` → `vyskov`) and update every reference to them (`phones[].locationId`, `office-hours.json` `locationId`; G-004).
+- `src/content/site/company.json`, `contact.json`, `office-hours.json`, `emergency.json`: replace the skeleton values with ledger values. Rename list `id`s to the ledger ids (e.g. `vzorov` → `brno`) and update every reference to them (`phones[].locationId`, `office-hours.json` `locationId`; G-004).
 - `familyOwned` is stored as `"yes"`, `"no"` or `"unknown"`.
 - `services/*.md`: one file per service the research found (ASCII slug file names, G-001). Delete skeleton services the client does not offer. Set `featured` for the 3–4 most important.
 - `coffins/`, `flowers/`: real entries only if the old site has a catalogue; otherwise keep the placeholder entries (prototype) and say so.
@@ -84,26 +84,26 @@ Do this whenever the client has a brand identity: a pasted brand board image, a 
 5. **Logo** (`company.logo`): prefer the brand package's horizontal SVG (`*-primary-horizontal.svg`; the white variant for `nocni-linka`) over a raster from the old website, `source: "client"`, `depicts: "actual-business"`.
 6. Write `brand.source` (where the profile came from and the date), e.g. `"brand/preview/brand-board-2026-11-13.png"`.
 
-Example (Hnátek board, 2026-11-13):
+Example (a board with a forest-green logo, gold accent and a serif pairing):
 
 ```ts
 brand: {
   colors: { primary: "#0B3D2C", secondary: "#C9A24A", neutral: "#8A8A8A", ground: "#F9F6EF" },
   fonts: { display: "playfair-display", body: "source-serif-4" },
-  mark: "brand-mark-hnatek.svg",
+  mark: "brand-mark-novak.svg",
   source: "brand/preview/brand-overview.png (2026-11-13)",
 },
 ```
 
 The brand also helps choose the template: a brand with a strong dark colour suits `nocni-linka` or the deep answer field of `rodinny-rozhovor`, a quiet serif brand suits `rodinna-tradice` or `krok-za-krokem`. The brand never overrides structure: if a brand makes a template look wrong (for example a very light primary on a fill), report it as a template issue for the owner instead of changing CSS.
 
-To try one brand on several templates (as the owner did for Hnátek), copy the same `brand` block into each prototype client's `site.config.ts` and build each.
+To try one brand on several templates, scaffold one prototype client per template (`<id>-a`, `<id>-b`, …), copy the same `brand` block into each prototype client's `site.config.ts` and build each.
 
 ## 3. Media
 
 - Download the logo and chosen photos listed in `notes/research.md` into `src/assets/media/` (ASCII file names, jpg/png/webp/svg).
 - Logo: `company.logo` = `{ "file": "logo.svg", "alt": "<brandName>", "source": "existing-website", "depicts": "actual-business" }`.
-- Place photos only in slots the template's `imageSlots` declares (`home.hero` → `pages/home.md` `heroImage`, `about.story` → `pages/o-nas.md` `heroImage`, `coffin.item`, `flower.item`, `service.inline` for A, `person.photo` and `notice.photo` for C, D and E, `contact.building` → `pages/kontakt.md` `secondaryImage` for E). D and E have neither `home.hero` nor `about.story`. Match the slot aspect where possible and set `focus`. C has no `home.hero`: leave `pages/home.md` without `heroImage`.
+- Place photos only in slots the template's `imageSlots` declares (listed per template in §2; e.g. `home.hero` → `pages/home.md` `heroImage`, `about.story` → `pages/o-nas.md` `heroImage`, `contact.office` → `pages/kontakt.md` `secondaryImage`). Only A and B have `home.hero`; G uses `pages/home.md` `heroImage` for its `home.people` slot; C, D, E, F and H keep `pages/home.md` without `heroImage`. Match the slot aspect where possible and set `focus`.
 - Remove placeholder images you replaced; delete unused `placeholder-*.png` files only when nothing references them (G-003).
 
 ## 4. Iterate

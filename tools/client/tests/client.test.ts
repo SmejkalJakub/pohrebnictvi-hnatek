@@ -130,7 +130,7 @@ describe.each(TEMPLATES)("client:new with %s", (templateId) => {
 
 describe("client ids and templates", () => {
   it("rejects ids that are not slugs", () => {
-    for (const bad of ["Hnatek", "a_b", "../x", "-a", "a--b", ""]) {
+    for (const bad of ["Novak", "a_b", "../x", "-a", "a--b", ""]) {
       expect(() => assertClientId(bad), bad).toThrow(/Invalid client id/);
     }
     expect(() => assertClientId("novak-brno2")).not.toThrow();

@@ -126,7 +126,7 @@ describe("individual rules", () => {
 
   it("G-030 phone in a body is an error in every mode", () => {
     const findings = productionErrors((content) => {
-      content.services[0]!.body = "## Kontakt\n\nVolejte 720 283 499.";
+      content.services[0]!.body = "## Kontakt\n\nVolejte 777 123 456.";
     }, "prototype");
     expect(rules(findings, "error")).toEqual(["G-030"]);
   });

@@ -15,8 +15,8 @@ review:
   reviewedBy: null
   reviewedAt: null
   sources:
-    - title: Pohřebnictví Hnátek – Jak postupovat (původní web)
-      url: https://pohrebnictvihnatek.cz/jak-postupovat/
+    - title: Pohřební služba Vzor – Jak postupovat (původní web)
+      url: https://example.invalid/jak-postupovat/
     - title: Zákon č. 372/2011 Sb., o zdravotních službách (prohlídka zemřelého)
       url: https://www.zakonyprolidi.cz/cs/2011-372
 placeholder: false

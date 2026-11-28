@@ -27,10 +27,10 @@ describe("restricted Markdown", () => {
   });
 
   it("rejects phone numbers in any common spelling", () => {
-    expect(kinds("Volejte +420 720 283 499.")).toEqual(["phone"]);
-    expect(kinds("Volejte +420720283499.")).toEqual(["phone"]);
-    expect(kinds("Volejte 720 283 499.")).toEqual(["phone"]);
-    expect(kinds("Volejte 720283499.")).toEqual(["phone"]);
+    expect(kinds("Volejte +420 777 123 456.")).toEqual(["phone"]);
+    expect(kinds("Volejte +420777123456.")).toEqual(["phone"]);
+    expect(kinds("Volejte 777 123 456.")).toEqual(["phone"]);
+    expect(kinds("Volejte 777123456.")).toEqual(["phone"]);
   });
 
   it("does not flag postal codes, years, prices or IČO-length numbers", () => {
@@ -38,7 +38,7 @@ describe("restricted Markdown", () => {
   });
 
   it("ignores code fences and inline code", () => {
-    expect(kinds("```\n# not a heading <b>x</b> +420 720 283 499\n```\nText `<b>`")).toEqual([]);
+    expect(kinds("```\n# not a heading <b>x</b> +420 777 123 456\n```\nText `<b>`")).toEqual([]);
   });
 
   it("reports line numbers", () => {

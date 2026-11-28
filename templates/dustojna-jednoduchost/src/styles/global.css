@@ -35,7 +35,7 @@
   --breakpoint-nav: 80rem;
 }
 
-/* ---------- Palettes (contrast values in docs/notes/s4-dustojna-jednoduchost.md) ---------- */
+/* ---------- Palettes (every text pair meets WCAG AA; checked by npm run qa) ---------- */
 
 :root,
 :root[data-palette="slate-forest"] {

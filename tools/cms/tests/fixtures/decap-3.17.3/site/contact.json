@@ -1,19 +1,19 @@
 {
   "locations": [
     {
-      "id": "vyskov",
-      "name": "Kancelář Vyškov",
+      "id": "vzorov",
+      "name": "Kancelář Vzorov",
       "address": {
-        "street": "Dědická 38/22",
-        "city": "Vyškov",
-        "postalCode": "682 01",
+        "street": "Ukázková 123/4",
+        "city": "Vzorov",
+        "postalCode": "000 00",
         "country": "CZ"
       },
       "geo": {
-        "lat": 49.2847786,
-        "lng": 16.9882785
+        "lat": 49.1234567,
+        "lng": 16.1234567
       },
-      "mapUrl": "https://mapy.com/cs/zakladni?source=addr&id=10371336&x=16.9882785&y=49.2847786&z=17",
+      "mapUrl": "https://example.invalid/mapa/vzorov",
       "accessNote": null
     }
   ],
@@ -21,30 +21,30 @@
     {
       "id": "kancelar",
       "label": "Kancelář",
-      "number": "+420517352020",
+      "number": "+420000000101",
       "department": "office",
-      "locationId": "vyskov"
+      "locationId": "vzorov"
     },
     {
       "id": "kancelar-mobil",
       "label": "Kancelář – mobil",
-      "number": "+420739404910",
+      "number": "+420000000199",
       "department": "office",
-      "locationId": "vyskov"
+      "locationId": "vzorov"
     },
     {
       "id": "kvetiny",
       "label": "Vazárna květin",
-      "number": "+420731175835",
+      "number": "+420000000103",
       "department": "flowers",
-      "locationId": "vyskov"
+      "locationId": "vzorov"
     }
   ],
   "emails": [
     {
       "id": "kancelar",
       "label": "Kancelář",
-      "address": "pohrebnictvi@vyskov.cz"
+      "address": "kancelar@example.invalid"
     }
   ]
 }

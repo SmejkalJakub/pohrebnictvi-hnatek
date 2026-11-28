@@ -1,15 +1,14 @@
 ---
 title: O nás
 navLabel: O nás
-lead: Pohřebnictví Hnátek je rodinná pohřební služba ve Vyškově. Pomáháme
+lead: Pohřební služba Vzor je rodinná pohřební služba ve Vzorově. Pomáháme
   rodinám zařídit poslední rozloučení klidně a důstojně.
-excerpt: Jsme rodinná pohřební služba ve Vyškově. V roce 2026 převzala vedení
-  firmy vnučka jejího zakladatele a v rodinné tradici pokračuje.
-metaDescription: Pohřebnictví Hnátek je rodinná pohřební služba ve Vyškově.
+excerpt: Jsme rodinná pohřební služba ve Vzorově. Firmu vede další generace rodiny a v rodinné tradici pokračuje.
+metaDescription: Pohřební služba Vzor je rodinná pohřební služba ve Vzorově.
   Kancelář, vazárna květin a nonstop převoz zesnulých.
 heroImage:
   file: src/assets/media/kvetiny-na-rakev-bila.jpg
-  alt: Budova kanceláře Pohřebnictví Hnátek s nápisem na průčelí
+  alt: Budova kanceláře s nápisem na průčelí
   source: existing-website
   depicts: actual-business
   rightsConfirmed: true
@@ -19,14 +18,14 @@ placeholder: false
 ---
 ## Rodinná firma
 
-Pohřebnictví Hnátek je rodinná firma. V roce 2026 předal zakladatel vedení firmy své vnučce, která v rodinné tradici pokračuje. Testovací věta.
+Pohřební služba Vzor je rodinná firma. Firmu dnes vede další generace rodiny, která v rodinné tradici pokračuje. Testovací věta.
 
 ## Co děláme
 
 Zajišťujeme veškeré záležitosti spojené s kremací nebo pohřbem: rozloučení v obřadní síni i v kostele, zpopelnění bez obřadu, smuteční oznámení, květiny, doklady a administrativu.
 
-Převoz zesnulých zajišťujeme nepřetržitě, včetně víkendů a svátků, po celé republice i ze zahraničí. K převozům používáme také pohřební vůz Cadillac.
+Převoz zesnulých zajišťujeme nepřetržitě, včetně víkendů a svátků, po celé republice i ze zahraničí.
 
 ## Kde nás najdete
 
-Kancelář i naše vazárna květin sídlí ve stejné budově ve Vyškově. Adresu a úřední hodiny najdete na stránce Kontakt.
+Kancelář i naše vazárna květin sídlí ve stejné budově ve Vzorově. Adresu a úřední hodiny najdete na stránce Kontakt.

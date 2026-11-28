@@ -2,7 +2,7 @@
  * Fonts a client brand may use (template-contract §8a). Every font is self-hosted from an
  * @fontsource package that core depends on, is SIL OFL 1.1, and has latin-ext files; every weight
  * listed renders "Příliš žluťoučký kůň úpěl ďábelské ódy". Fonts whose Czech accents sit badly
- * (Cormorant Garamond, docs/notes/s3-rodinna-tradice.md) are not offered.
+ * (Cormorant Garamond places Czech accents badly) are not offered.
  *
  * A brand board often names a font that is not here: pick the closest one and say so.
  */

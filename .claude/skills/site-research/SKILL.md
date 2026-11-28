@@ -10,11 +10,11 @@ Arguments: `$ARGUMENTS` (client id, then the client's current website).
 
 Goal: a complete, honest fact ledger for `clients/<id>/`. You record what public sources say. You never guess, round, "complete" or infer a value. A fact you cannot find stays `UNKNOWN` with `value: null`.
 
-Read first: `docs/content-contract.md` §3 (provenance), §6.1–6.5 (fact shapes), §10 (an example ledger seed); `docs/editable-fields.md` §3 (what the agent must not do).
+Read first: `docs/content-contract.md` §3 (provenance), §6.1–6.5 (fact shapes), §10 (what research usually finds) and §11 (the questions only the client can answer); `docs/editable-fields.md` §3 (what the agent must not do).
 
 ## 1. Make sure the client exists
 
-- If `clients/<id>/` does not exist, ask which template to start with (`rodinna-tradice`: warm, editorial, serif; `dustojna-jednoduchost`: practical, sans-serif, mobile action bar), then run `npm run client:new -- <id> --template <template>`. Template choice can change later in `/site-build`.
+- If `clients/<id>/` does not exist, ask which template to start with (A `rodinna-tradice`, B `dustojna-jednoduchost`, C `nocni-linka`, D `rodinny-rozhovor`, E `krok-za-krokem`, F `zpravodaj`, G `lide-a-misto`, H `v-kapse`; one line on each in `/site-build` §2), then run `npm run client:new -- <id> --template <template>`. Template choice can change later in `/site-build`.
 - Use Node from `.nvmrc` (`nvm use`) for every npm script.
 
 ## 2. Collect sources
@@ -30,7 +30,7 @@ Read, in this order, and keep every URL you use:
 
 Edit `clients/<id>/provenance/facts.json`. Keys follow content-contract §3.2: `<file>.<path>`, list members by their `id`. The skeleton already lists every key the launch check tracks (`collectTrackedFacts()` in `core/gate/launch-check.ts`) with the neutral fixture's ids (`vzorov`, `kancelar`, `kancelar-mobil`, `kvetiny`, `pracovni-dny`).
 
-- Rename ids to fit the client (e.g. `contact.locations.vyskov.address`, `contact.phones.office-main.number`). Use the same ids you will use in content. Add keys for extra phones, e-mails, locations or hours groups; delete keys for things the client does not have (e.g. no flowers phone).
+- Rename ids to fit the client (e.g. `contact.locations.brno.address`, `contact.phones.office-main.number`). Use the same ids you will use in content. Add keys for extra phones, e-mails, locations or hours groups; delete keys for things the client does not have (e.g. no flowers phone).
 - Each entry:
   - Found on the client's website: `"status": "EXISTING_WEBSITE"`, `"value"` exactly as it should appear in content (phones in E.164 `+420…`, addresses as `{ "street", "city", "postalCode", "country": "CZ" }`, hours as the `weekly` group object), `"source"` the page URL, `"retrievedAt"` today's date.
   - Found in ARES / the commercial register: also `EXISTING_WEBSITE` (the vocabulary has no separate "public register" status; it means "published, must be re-confirmed by the client"), `source` the register URL, `note: "public register"`.

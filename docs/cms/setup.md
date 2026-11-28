@@ -2,7 +2,7 @@
 
 Every step here is done by a person from the agency. Nothing is automated against GitHub, DecapBridge, Netlify or Cloudflare. `/site-ship <id>` prints this as a checklist filled in for the client.
 
-Hosting is **Netlify** (both Hnátek variants, and needed for the contact form) or **Cloudflare Workers** (no contact form). Either way GitHub Actions build and deploy; the host never builds the repository itself.
+Hosting is **Netlify** (needed for the contact form) or **Cloudflare Workers** (no contact form). Either way GitHub Actions build and deploy; the host never builds the repository itself.
 
 Related: [decapbridge.md](decapbridge.md) · [publishing.md](publishing.md) · [security.md](security.md)
 
@@ -15,7 +15,7 @@ Related: [decapbridge.md](decapbridge.md) · [publishing.md](publishing.md) · [
 | Netlify project (or Cloudflare account with two Workers) | client or agency | free plan covers a static site and the form | production deploys, the `preview` deploy, form submissions |
 | Domain | client | – | DNS pointed at the host |
 
-Each Hnátek variant is its own client here: its own repository, DecapBridge site and Netlify project. `client:export` refuses two clients with the same repository, DecapBridge site, Netlify project or Worker, and refuses the agency's own repository.
+Two variants of one business (for example the same firm on two templates) are two clients here, each with its own repository, DecapBridge site and Netlify project. `client:export` refuses two clients with the same repository, DecapBridge site, Netlify project or Worker, and refuses the agency's own repository.
 
 ## 2. `clients/<id>/publishing.json`
 
@@ -34,8 +34,6 @@ For Cloudflare: `"hosting": { "provider": "cloudflare", "workerName": "<id>-web"
 - `authType`: `classic` = e-mail and password inside the Decap login (the default); `pkce` = DecapBridge's login page with Google / Microsoft as well ([decapbridge.md](decapbridge.md) §3).
 - Optional `decapbridge.authUrl` / `gatewayUrl` override `https://auth.decapbridge.com` and `https://gateway.decapbridge.com` (only for a self-hosted DecapBridge).
 - The contact form (`site.config.ts` → `features.contactForm` with `contactFormHandler: "netlify"`) needs `hosting.provider` = `netlify`; the export refuses anything else.
-
-Current state (2026-11-12): both clients use Netlify; `repository` is `SmejkalJakub/hnatek-web` and `SmejkalJakub/hnatek-b-web` (both repositories updated to this setup, `main` = `content`); hnatek has its DecapBridge site (`edb0b539-…`) and Netlify project `hnatek` (`df5ff8c4-…`), exported and pushed as `ea05391`, preview deployed; hnatek-b's ids are still `null`. Both have the contact form on. hnatek-web `content` also has `ea87e18` (editor publishing, "Zveřejnit změny"); the live admin shows that entry only after the next publish. The repositories still have the old Cloudflare Workers Builds Git connection (its builds now fail) and the Pages CMS app; both must be disconnected.
 
 ## 3. GitHub repository
 

@@ -1,6 +1,6 @@
 /*
  * Template E "Krok za krokem": tokens, base, the thread axis, core hooks.
- * Values from docs/designs/krok-za-krokem/html/*.dc.html (direction E1). Plain CSS (no Tailwind).
+ * Values from the approved design (direction E1). Plain CSS (no Tailwind).
  *
  * One axis carries every page: a label column (230 px), a ring column (60 px) and the content
  * column (up to 820 px). On the home and the guide the ring column holds the thread with its gold

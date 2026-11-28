@@ -65,7 +65,7 @@ The gateway allows these GitHub API paths for the repository, for any logged-in 
 | Professional | $9/month | unlimited sites and collaborators, admin role, branded login and e-mails, support |
 | Lifetime Pro | $199 once | as Professional, plus a self-hosting commercial licence |
 
-Both Hnátek variants fit the free plan (2 sites). More than three live clients need Professional, or self-hosting (the source is available; not evaluated).
+Up to three live clients fit the free plan. More than three need Professional, or self-hosting (the source is available; not evaluated).
 
 ## 6. Roles
 

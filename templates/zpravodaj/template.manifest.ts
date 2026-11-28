@@ -1,6 +1,6 @@
 // Template F manifest (Zpravodaj, 2026-11-15) (template-contract §3).
 // Read by core (G-005), the CMS generator and QA.
-// Design: docs/designs/zpravodaj/ (direction F); plan and results: docs/notes/s13-zpravodaj.md.
+// Design: direction F (the values live in src/styles/global.css).
 import type { TemplateManifest } from "@core/content/view-models.ts";
 
 const fullPage = ["title", "navLabel", "metaTitle", "metaDescription", "lead", "body"] as const;

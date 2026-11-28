@@ -1,5 +1,5 @@
 // Template G manifest (template-contract §3). Read by core (G-005), the CMS generator and QA.
-// Design: docs/designs/lide-a-misto/ (approved D2 direction + page set); plan: docs/notes/s11-lide-a-misto.md.
+// Design: the approved D2 direction and page set (the values live in src/styles/global.css).
 import type { TemplateManifest } from "@core/content/view-models.ts";
 
 const manifest = {
