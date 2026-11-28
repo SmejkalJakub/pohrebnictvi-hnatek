@@ -1,0 +1,15 @@
+---
+/** The copied site's footer: company identification and contact facts. Restyle per old website. */
+import type { SiteContext } from "@core/content/load.ts";
+import ContactFacts from "./ContactFacts.astro";
+
+interface Props {
+  site: SiteContext;
+}
+
+const { site } = Astro.props;
+---
+<footer class="m-footer">
+  <p class="m-footer-name">{site.company.legalName}</p>
+  <ContactFacts site={site} />
+</footer>

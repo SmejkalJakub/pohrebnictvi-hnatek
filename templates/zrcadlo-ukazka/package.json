@@ -1,0 +1,10 @@
+{
+  "name": "@site/template-zrcadlo-ukazka",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Copy template for https://www.example.cz (template-contract §11). Run it with npm run client:dev -- <client-id>.",
+  "dependencies": {
+    "astro": "7.4.2"
+  }
+}

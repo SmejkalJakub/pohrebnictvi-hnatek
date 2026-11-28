@@ -2,7 +2,7 @@
 
 **Status:** MVP, 2026-11-09.
 
-How a new funeral-home site goes from a URL to a live, client-editable site. Claude Code does the research and content work through four project skills; npm scripts do the mechanical parts; the owner does every shipping step by hand.
+How a new funeral-home site goes from a URL to a live, client-editable site. Claude Code does the research and content work through five project skills (`.claude/skills/`); npm scripts do the mechanical parts; the owner does every shipping step by hand.
 
 Related: [content-contract.md](content-contract.md) (provenance, schemas, gate) · [template-contract.md](template-contract.md) (§2 layout, §9 export) · [editable-fields.md](editable-fields.md) (§3 agent rules) · [notes/s5-export.md](notes/s5-export.md) (export and manual tests)
 
@@ -10,7 +10,7 @@ Related: [content-contract.md](content-contract.md) (provenance, schemas, gate) 
 
 | Step | Who | Command | Result |
 | --- | --- | --- | --- |
-| 1. Scaffold | agent or owner | `npm run client:new -- <id> --template <rodinna-tradice\|dustojna-jednoduchost>` | `clients/<id>/` from the neutral fixture; passes prototype validation |
+| 1. Scaffold | agent or owner | `npm run client:new -- <id> --template <template>` (one of the eight in `templates/`, not `zrcadlo-*`) | `clients/<id>/` from the neutral fixture; passes prototype validation |
 | 2. Research | agent | `/site-research <id> <url>` | `provenance/facts.json` filled from the old website and public registers; `notes/research.md` |
 | 3. Build | agent | `/site-build <id>` | content from the ledger, template options, the brand profile from the client's brand board (colours, fonts, mark), media; `client:validate` passes |
 | 4. Review | owner | `npm run client:dev -- <id>` | local preview at `http://localhost:4321` |
@@ -59,6 +59,17 @@ The export copies `src/content`, `src/assets/media`, `src/assets/documents` (whe
 - **Design levers are the manifest's options and the brand profile.** The template is the guideline (structure, behaviour); the `brand` block personalises colour, type and the mark from the client's brand board (template-contract §8a). No per-client CSS or template edits (template-contract §8).
 - **Optional content types need template support.** `features.notices`, `people`, `faq`, `documents`, `guestInfo` and `prePlanning` may be switched on only for a template whose manifest supports them (G-005); A and B support none yet. Notices and staff need recorded consent (G-070, G-074), notices carry nothing promotional (G-072), and only the client's own PDFs are published.
 - **Notices expire only when the site is rebuilt.** With notices on, the client's host should run the production build daily (for example a scheduled run of `publish.yml`), so a notice disappears the day after `publishUntil`.
+
+## Copied sites (`/site-mirror`)
+
+For a client who wants their existing website kept as it is, only rebranded (template-contract §11). Inputs: a new client id, the old site's URL and the brand board. Confirm first that the client agreed to the copy and to automated processing of their site.
+
+1. `npm run mirror:template -- <site> --source <url>` and `npm run client:new -- <id> --template zrcadlo-<site> --mirror <url>`.
+2. `npm run mirror:capture -- <id> <url>`: page JSON and screenshots (photos blanked, none saved) in `clients/<id>/mirror/capture/` (Git-ignored).
+3. Facts from the capture and public registers (`EXISTING_WEBSITE`), brand from the board (colours, fonts, mark, logo, and the favicon set: `npm run brand:icons -- <id> <app-icon.png>`), pages in `src/content/mirror/` generated from the capture (text verbatim), photos as placeholders with `originalUrl`.
+4. Style the copy template against the capture; `npm run mirror:media-plan -- <id>`.
+5. `client:validate`, `client:build`, `npm run mirror:compare -- <id>` (new screenshots beside the old ones).
+6. Later, when the owner wants the real photos: `npm run mirror:media -- <id> --dry-run`, then without `--dry-run`. Rights stay unconfirmed (G-033) until the client confirms them.
 
 ## First run, for the pilot
 

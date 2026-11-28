@@ -1,0 +1,41 @@
+---
+/** The site's contact facts from the singletons (company, contact, office hours, emergency). */
+import PhoneLink from "@core/components/PhoneLink.astro";
+import type { SiteContext } from "@core/content/load.ts";
+import { formatAddressInline } from "@core/format/address.ts";
+
+interface Props {
+  site: SiteContext;
+}
+
+const { site } = Astro.props;
+---
+<div class="m-contact-facts">
+  {
+    site.contact.locations.map((location) => (
+      <p class="m-contact-address">
+        <strong>{location.name}</strong>
+        <br />
+        {formatAddressInline(location.address)}
+      </p>
+    ))
+  }
+  <ul class="m-contact-phones">
+    {
+      site.contact.phones.map((phone) => (
+        <li>
+          <span class="m-contact-label">{phone.label}</span> <PhoneLink number={phone.number} />
+        </li>
+      ))
+    }
+  </ul>
+  <ul class="m-contact-emails">
+    {
+      site.contact.emails.map((email) => (
+        <li>
+          <a href={`mailto:${email.address}`}>{email.address}</a>
+        </li>
+      ))
+    }
+  </ul>
+</div>

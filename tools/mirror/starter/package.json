@@ -1,0 +1,10 @@
+{
+  "name": "@site/template-__ID__",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Copy template for __SOURCE__ (template-contract §11). Run it with npm run client:dev -- <client-id>.",
+  "dependencies": {
+    "astro": "7.4.2"
+  }
+}

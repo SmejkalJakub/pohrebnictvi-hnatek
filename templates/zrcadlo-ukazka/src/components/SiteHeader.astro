@@ -1,0 +1,62 @@
+---
+/**
+ * The copied site's header: logo (company logo, else the brand mark with the brand name) and the
+ * menu from the mirror pages' nav fields. A dropdown is a native <details> so it works without JS.
+ */
+import { Image } from "astro:assets";
+import { brandMark } from "@core/brand/runtime.ts";
+import { getMirrorNav, normalizeMirrorPath, type SiteContext } from "@core/content/load.ts";
+import { resolveImage } from "@core/media/resolve.ts";
+import { ui } from "../i18n/cs.ts";
+
+interface Props {
+  site: SiteContext;
+}
+
+const { site } = Astro.props;
+const nav = await getMirrorNav();
+const current = normalizeMirrorPath(Astro.url.pathname);
+let logo = null;
+if (site.company.logo !== null) {
+  logo = resolveImage(site.company.logo);
+}
+const mark = brandMark();
+---
+<header class="m-header">
+  <a class="m-logo" href="/">
+    {logo !== null ? <Image src={logo.src} alt={site.company.brandName} loading="eager" /> : null}
+    {logo === null && mark !== null ? <Image src={mark} alt="" loading="eager" class="m-logo-mark" /> : null}
+    {logo === null ? <span class="m-logo-text">{site.company.brandName}</span> : null}
+  </a>
+  <nav class="m-nav" aria-label={ui.menu}>
+    <ul class="m-nav-list">
+      {
+        nav.map((item) => (
+          <li class="m-nav-item">
+            {item.children.length > 0 ? (
+              <details class="m-nav-dropdown">
+                <summary aria-current={item.href === current ? "page" : undefined}>{item.label}</summary>
+                <ul class="m-nav-sub">
+                  <li>
+                    <a href={item.href}>{item.label}</a>
+                  </li>
+                  {item.children.map((child) => (
+                    <li>
+                      <a href={child.href} aria-current={child.href === current ? "page" : undefined}>
+                        {child.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : (
+              <a href={item.href} aria-current={item.href === current ? "page" : undefined}>
+                {item.label}
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>

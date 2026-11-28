@@ -731,6 +731,24 @@ export const IllustrationSet = z.object({
 - **Switch and images:** while `features.illustrations` is on, the drawings are published images: G-003, G-032, G-033 and the launch check's rights evidence (L-008) apply. With it off the file is ignored and its media are not emitted. `getIllustrations()` returns the drawings by slot, empty while the feature is off.
 - **G-078:** the feature on without the file is an error in every mode (the CMS cannot create files). `{ "images": [] }` is valid.
 
+### 6.21 Copied pages: mirror (collection `src/content/mirror/*.md`; mirror sites only)
+
+One file per page of the copied old website (template-contract §11). Frontmatter:
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `path` | string | The old URL path, kept as it was (`/`, `/kontakty/`, `/obradni-sine/sin-9`). Unique (G-100). |
+| `aliases` | string[] | Other old spellings of this page; each gets a redirect page. |
+| `title`, `metaTitle`, `metaDescription` | string | From the old page (`<title>` without the brand suffix, the meta description). |
+| `layout` | id | A page shape the copy template declares in `mirrorLayouts` (G-005). `chrome` marks the one entry holding the header and footer's own content: never routed, no menu entry, its images count like any page's. |
+| `nav` | `{ label, parent, order }` or null | Menu position; `parent` is the path of the dropdown's page (G-101). |
+| `blocks` | block[] | The page's sections in order. |
+| `published`, `placeholder` | boolean | As for pages. |
+
+A **block** is flat: `type` (`hero`, `quote`, `prose`, `accordion`, `cards`, `gallery`, `feature-list`, `figure`, `contact`, `links`, `map-link`), `anchor`, `variant` (a look the copy template declares), `heading`, `subheading`, `text` (restricted Markdown, §7), `image` and `items[]`. An **item** has `title`, `text`, `href`, `image`, `label` and `icon`. What a block's image or an item's icon means is the copy template's (for example a section's background photo, or which contact facts a footer box shows). Business facts (phones, addresses, hours) are never copied into blocks: the template takes them from the singletons.
+
+Images follow §6.3, plus `originalUrl`: where the photo lives on the old site, recorded while it is a placeholder.
+
 ## 7. Cross-cutting content rules
 
 ### 7.1 Missing data

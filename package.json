@@ -31,6 +31,12 @@
     "client:build": "node tools/client/astro.ts build",
     "client:validate": "node tools/client/validate.ts",
     "client:export": "node tools/client/export.ts",
+    "mirror:template": "node tools/mirror/template.ts",
+    "mirror:capture": "node tools/mirror/capture.ts",
+    "mirror:media-plan": "node tools/mirror/media-plan.ts",
+    "mirror:media": "node tools/mirror/media.ts",
+    "mirror:compare": "node tools/mirror/compare.ts",
+    "brand:icons": "node tools/brand/icons.ts",
     "qa": "playwright test -c qa/playwright.config.ts",
     "qa:install": "playwright install chromium"
   },

@@ -30,6 +30,7 @@
     "core/media/resolve.ts",
     "core/brand/runtime.ts",
     "core/client/**",
-    "core/env.d.ts"
+    "core/env.d.ts",
+    "tools/mirror/starter/**"
   ]
 }

@@ -415,3 +415,16 @@ hnatek-web/
 | Templates reading content files directly | Bypasses validation and makes renaming a field a two-template change. Everything goes through core loaders. |
 | "Open now" status indicator | Needs client-side time logic; wrong on holidays and exceptions; low value against its risk. |
 | Google Maps iframe / Google Fonts by default | Third-party data transfer and consent obligations in the EU; breaks offline builds. |
+
+## 11. Copy (mirror) sites
+
+A **mirror site** reproduces a client's existing website 1:1 (same pages, same URLs, same menu, same layouts and text) with the client's new brand applied, inside the system: validated content, the brand profile, the gate, a static build. It is a separate site kind, chosen per client; designed templates are unaffected.
+
+- **Copy template.** One per copied website: `templates/zrcadlo-<site>/` (`npm run mirror:template -- <site> --source <url>` copies `tools/mirror/starter/`). Its manifest has `kind: "mirror"` and `mirrorLayouts` (the page shapes it renders); `supports` is all off. It renders every entry of the `mirror` collection at its old path (`src/pages/[...path].astro` from `getMirrorPages()`), and the header and footer's own content from the one entry with `layout: "chrome"` (`getMirrorChrome()`, found by block anchor). Its CSS follows the captured old site; colours and fonts still come only from tokens and the `[data-brand]` mapping (§8a).
+- **Config.** `site.config.ts` has `mirror: { source, capturedAt }`; `homepage` and `options` are not used. A mirror config needs a copy template and the reverse (G-005).
+- **What is relaxed** for mirror sites only: the core page set (G-002), homepage sections, the design-differentiation rules, and phone numbers in copied text (G-103, a warning instead of G-030), because the copy follows the old site.
+- **What still holds:** the schemas, the fact ledger (L-004) and singletons as the single source of business facts, placeholder markers and image rights (G-031, G-032, G-033: production stays blocked until real photos are in and their rights confirmed), restricted Markdown (G-034), the brand checks (G-090, G-091), the SEO head and a static build. New rules: **G-100** every path servable and unique, and a home page `/`; **G-101** menu parents exist; **G-102** internal links point to a copied page (warning); **G-104** a favicon in `public/` (warning in prototype, error in production; `npm run brand:icons` builds the set from the board's app icon).
+- **Old URLs.** Each page keeps its old path. Other spellings of the same page are `aliases`: the build writes a redirect page for each (meta refresh, canonical link, `noindex`; excluded from the sitemap), and the dev server answers them with a 301. Aliases that differ only by slashes need no file.
+- **Photos** are placeholders of the original's exact proportion with `originalUrl` recorded. `npm run mirror:media-plan` lists them; `npm run mirror:media` (later, on the owner's decision) downloads them and switches each image to `source: "existing-website"`, `rightsConfirmed: false`.
+- **Not yet:** CMS editing of mirror pages and `client:export` for mirror sites.
+

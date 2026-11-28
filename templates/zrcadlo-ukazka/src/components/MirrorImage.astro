@@ -1,0 +1,34 @@
+---
+/**
+ * One image of a mirror block. A placeholder keeps the original's proportions and carries core's
+ * "Zástupný obrázek" label (G-032), until npm run mirror:media or the client supplies the photo.
+ */
+import { Image } from "astro:assets";
+import PlaceholderMark from "@core/components/PlaceholderMark.astro";
+import { resolveImage } from "@core/media/resolve.ts";
+import type { ImageRef } from "@core/content/schemas.ts";
+
+interface Props {
+  image: ImageRef;
+  class?: string;
+  /** Above the fold: load eagerly. */
+  eager?: boolean;
+  sizes?: string;
+}
+
+const { image, class: className = "m-image", eager = false, sizes = "100vw" } = Astro.props;
+const resolved = resolveImage(image);
+let loading: "eager" | "lazy" = "lazy";
+if (eager) {
+  loading = "eager";
+}
+---
+<PlaceholderMark active={resolved.isPlaceholder} kind="image" class={className} labelClass="m-placeholder-label">
+  <Image
+    src={resolved.src}
+    alt={resolved.alt}
+    loading={loading}
+    sizes={sizes}
+    style={`object-position: ${resolved.objectPosition}`}
+  />
+</PlaceholderMark>

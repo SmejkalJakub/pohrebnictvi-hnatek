@@ -1,0 +1,30 @@
+---
+/**
+ * Every page of the copied website at its old address (template-contract §11). The route comes
+ * from the mirror page's `path`; aliases are redirects written by core.
+ */
+import { getMirrorPages, getSiteContext, render } from "@core/content/load.ts";
+import MirrorLayout from "../layouts/MirrorLayout.astro";
+import Blocks from "../components/Blocks.astro";
+
+export async function getStaticPaths() {
+  const pages = await getMirrorPages();
+  return pages.map((page) => ({ params: { path: page.param }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const site = await getSiteContext();
+const data = page.entry.data;
+const { Content } = await render(page.entry);
+const hasBody = (page.entry.body ?? "").trim() !== "";
+const startsWithHero = data.blocks[0]?.type === "hero" && data.blocks[0].heading !== null;
+let title: string | null = data.metaTitle ?? data.title;
+if (page.href === "/") {
+  title = data.metaTitle;
+}
+---
+<MirrorLayout site={site} title={title} description={data.metaDescription ?? data.title} layout={data.layout}>
+  {startsWithHero ? null : <h1 class="m-page-title">{data.title}</h1>}
+  <Blocks blocks={data.blocks} site={site} firstHeadingIsH1={startsWithHero} />
+  {hasBody ? <div class="m-body"><Content /></div> : null}
+</MirrorLayout>

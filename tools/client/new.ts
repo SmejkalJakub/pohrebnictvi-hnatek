@@ -10,14 +10,20 @@
  * Optional content types (notices, people, FAQ, documents, guest and pre-planning pages, landscape
  * photos, places, legal information) are copied only when the template supports them; their features stay off until
  * /site-build switches them on. Refuses to touch an existing client.
+ *
+ * Copied sites (template-contract §11): with a copy template (manifest kind "mirror") pass
+ * `--mirror <old website url>`. Only the site singletons (company, contact, office hours,
+ * emergency, pricing with visible: false) and the placeholder graphics are copied, src/content/mirror/
+ * starts empty (filled from npm run mirror:capture and /site-mirror) and site.config.ts records
+ * the source instead of homepage sections.
  */
 import { existsSync } from "node:fs";
-import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defaultSectionsFor, type ContentFeature, type TemplateManifest } from "../../core/content/config.ts";
 import { loadValidatedContent, type ValidatedContent } from "../../core/content/snapshot.ts";
-import { parseArgs, requiredFlag } from "../lib/args.ts";
+import { parseArgs, requiredFlag, stringFlag } from "../lib/args.ts";
 import { CORE_DIR, REPO_ROOT, loadManifest } from "../lib/repo.ts";
 import { CLIENTS_DIR, NEUTRAL_FIXTURE, clientPath } from "./clients.ts";
 
@@ -27,6 +33,8 @@ export interface ScaffoldOptions {
   clientsDir?: string;
   /** ISO date written to the ledger (defaults to today). */
   today?: string;
+  /** The old website a copied (mirror) site reproduces; required exactly for copy templates. */
+  mirrorSource?: string | null;
 }
 
 export interface ScaffoldResult {
@@ -137,6 +145,53 @@ export default config;
 `;
 }
 
+/** Singletons a copied site keeps (the rest of the fixture is the core page set it does not use). */
+const MIRROR_SINGLETONS = [
+  "company.json",
+  "contact.json",
+  "office-hours.json",
+  "emergency.json",
+  "pricing.json",
+];
+
+/** Whether a fixture file or directory (relative to src/content) is copied for a copied site. */
+export function copiesMirrorContent(relative: string): boolean {
+  const normalised = relative.split(path.sep).join("/");
+  if (normalised === "" || normalised === "site") {
+    return true;
+  }
+  return MIRROR_SINGLETONS.some((name) => normalised === `site/${name}`);
+}
+
+function mirrorConfigSource(
+  manifest: TemplateManifest,
+  configFile: string,
+  source: string,
+  today: string,
+): string {
+  let typesImport = path.relative(path.dirname(configFile), path.join(CORE_DIR, "content", "config.ts"));
+  typesImport = typesImport.split(path.sep).join("/");
+  if (!typesImport.startsWith(".")) {
+    typesImport = `./${typesImport}`;
+  }
+  return `// Agent-only configuration (template-contract §8, §11). Never edited in the CMS.
+// A copy of an existing website: templates/${manifest.id}/ renders src/content/mirror/ at the old URLs.
+// Plain object + \`import type\` only, so Node can load it without a bundler.
+import type { SiteConfigInput } from "${typesImport}";
+
+const config = {
+  template: ${JSON.stringify(manifest.id)},
+  // The real domain is required in production (G-012).
+  siteUrl: "https://example.invalid",
+  features: { articles: false, contactForm: false, map: "link" },
+  mirror: { source: ${JSON.stringify(source)}, capturedAt: ${JSON.stringify(today)} },
+  // The brand board (template-contract §8a) goes here: brand: { colors, fonts, mark, source }.
+} satisfies SiteConfigInput;
+
+export default config;
+`;
+}
+
 function json(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
@@ -204,14 +259,42 @@ export async function scaffoldClient(options: ScaffoldOptions): Promise<Scaffold
     throw new Error(`${dir} already exists; refusing to overwrite a client. Pick another id or remove it.`);
   }
   const today = options.today ?? new Date().toISOString().slice(0, 10);
+  const isMirror = manifest.kind === "mirror";
+  const mirrorSource = options.mirrorSource ?? null;
+  if (isMirror && mirrorSource === null) {
+    throw new Error(`"${manifest.id}" is a copy template; pass --mirror <old website url>.`);
+  }
+  if (!isMirror && mirrorSource !== null) {
+    throw new Error(
+      `--mirror needs a copy template (manifest kind "mirror"); "${manifest.id}" is a designed template.`,
+    );
+  }
+  if (mirrorSource !== null && !/^https?:\/\//.test(mirrorSource)) {
+    throw new Error(`--mirror must be a full address starting with https:// (got "${mirrorSource}").`);
+  }
   await mkdir(clientsDir, { recursive: true });
   await mkdir(dir);
   try {
     const fixtureContent = path.join(NEUTRAL_FIXTURE, "src", "content");
     await cp(fixtureContent, path.join(dir, "src", "content"), {
       recursive: true,
-      filter: (source) => copiesContent(manifest, path.relative(fixtureContent, source)),
+      filter: (source) => {
+        const relative = path.relative(fixtureContent, source);
+        if (isMirror) {
+          return copiesMirrorContent(relative);
+        }
+        return copiesContent(manifest, relative);
+      },
     });
+    if (isMirror) {
+      await mkdir(path.join(dir, "src", "content", "mirror"));
+      await writeFile(path.join(dir, "src", "content", "mirror", ".gitkeep"), "", "utf8");
+      // A copied site shows the old website's prices (if any) as page text, not the pricing table.
+      const pricingFile = path.join(dir, "src", "content", "site", "pricing.json");
+      const pricing = JSON.parse(await readFile(pricingFile, "utf8")) as Record<string, unknown>;
+      pricing.visible = false;
+      await writeFile(pricingFile, json(pricing), "utf8");
+    }
     if (manifest.supports.documents || manifest.supports.notices) {
       await cp(
         path.join(NEUTRAL_FIXTURE, "src", "assets", "documents"),
@@ -224,7 +307,11 @@ export async function scaffoldClient(options: ScaffoldOptions): Promise<Scaffold
       recursive: true,
     });
     const configFile = path.join(dir, "src", "site.config.ts");
-    await writeFile(configFile, siteConfigSource(manifest, configFile), "utf8");
+    if (mirrorSource !== null) {
+      await writeFile(configFile, mirrorConfigSource(manifest, configFile, mirrorSource, today), "utf8");
+    } else {
+      await writeFile(configFile, siteConfigSource(manifest, configFile), "utf8");
+    }
 
     const { content, problems } = await loadValidatedContent(dir, { configFile });
     if (content === null) {
@@ -251,13 +338,29 @@ async function main(): Promise<void> {
   const id = args.positional[0];
   if (id === undefined) {
     throw new Error(
-      "Usage: npm run client:new -- <id> --template <rodinna-tradice|dustojna-jednoduchost|nocni-linka|rodinny-rozhovor|krok-za-krokem|zpravodaj|lide-a-misto|v-kapse>",
+      "Usage: npm run client:new -- <id> --template <template id> [--mirror <old website url> for a copy template]",
     );
   }
-  const result = await scaffoldClient({ id, templateId: requiredFlag(args, "template") });
+  const result = await scaffoldClient({
+    id,
+    templateId: requiredFlag(args, "template"),
+    mirrorSource: stringFlag(args, "mirror"),
+  });
   const relative = path.relative(REPO_ROOT, result.dir);
   const media = await readdir(path.join(result.dir, "src", "assets", "media"));
   console.log(`Created ${relative}/`);
+  const mirrorDir = path.join(result.dir, "src", "content", "mirror");
+  if (existsSync(mirrorDir)) {
+    console.log(
+      `  src/content/site/     neutral singletons (company, contact, hours, emergency); pricing hidden`,
+    );
+    console.log(`  src/content/mirror/   empty: one page per old URL comes from /site-mirror`);
+    console.log(`  src/assets/media/     ${media.length} placeholder graphics`);
+    console.log(`  src/site.config.ts    mirror: ${stringFlag(args, "mirror") ?? ""}`);
+    console.log(`  provenance/facts.json ${result.factKeys.length} tracked facts, all UNKNOWN`);
+    console.log(`\nNext: npm run mirror:capture -- ${id} <url>, then /site-mirror ${id} <url>`);
+    return;
+  }
   console.log(`  src/content/          neutral skeleton: every entry placeholder, every price demo`);
   console.log(`  src/assets/media/     ${media.length} placeholder graphics (replace with client media)`);
   console.log(`  src/site.config.ts    template defaults`);

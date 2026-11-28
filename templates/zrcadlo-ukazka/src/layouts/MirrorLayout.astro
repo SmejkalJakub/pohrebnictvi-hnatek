@@ -1,0 +1,49 @@
+---
+/**
+ * Page shell of a copy template (template-contract §11): core head (SEO, brand tokens), the
+ * prototype banner, the copied header and footer. Brand roles map onto the template's tokens in
+ * global.css under [data-brand].
+ */
+import "../styles/global.css";
+import SeoHead from "@core/components/SeoHead.astro";
+import StructuredData from "@core/components/StructuredData.astro";
+import PrototypeBanner from "@core/components/PrototypeBanner.astro";
+import BrandStyle from "@core/components/BrandStyle.astro";
+import SiteInteractions from "@core/components/SiteInteractions.astro";
+import { brandAttributes } from "@core/brand/runtime.ts";
+import type { SiteContext } from "@core/content/load.ts";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { ui } from "../i18n/cs.ts";
+
+interface Props {
+  site: SiteContext;
+  /** Page title without the brand name; null on the home page. */
+  title?: string | null;
+  description: string;
+  noindex?: boolean;
+  /** The page layout id (manifest mirrorLayouts), as data-layout on <main>. */
+  layout: string;
+}
+
+const { site, title = null, description, noindex = false, layout } = Astro.props;
+const brand = brandAttributes();
+---
+<!doctype html>
+<html lang="cs" {...brand}>
+  <head>
+    <SeoHead site={site} title={title} description={description} noindex={noindex} />
+    <StructuredData site={site} />
+    <BrandStyle />
+  </head>
+  <body>
+    <a class="m-skip" href="#obsah">{ui.skipLink}</a>
+    <PrototypeBanner />
+    <SiteHeader site={site} />
+    <main id="obsah" class="m-main" data-layout={layout}>
+      <slot />
+    </main>
+    <SiteFooter site={site} />
+    <SiteInteractions />
+  </body>
+</html>

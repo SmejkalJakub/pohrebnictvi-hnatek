@@ -1,0 +1,152 @@
+---
+/**
+ * Renders a mirror page's blocks (content-contract §6.21) in order. Each block kind has one
+ * element with a stable class (m-<type>, plus m-<type>--<variant>); style them in global.css to
+ * match the old website. Markdown texts go through core's restricted renderer (renderText).
+ */
+import { renderText, type SiteContext } from "@core/content/load.ts";
+import type { MirrorBlock } from "@core/content/schemas.ts";
+import MirrorImage from "./MirrorImage.astro";
+import ContactFacts from "./ContactFacts.astro";
+import { ui } from "../i18n/cs.ts";
+
+interface Props {
+  blocks: MirrorBlock[];
+  site: SiteContext;
+  /** The first hero heading becomes the page's only H1. */
+  firstHeadingIsH1?: boolean;
+}
+
+const { blocks, site, firstHeadingIsH1 = true } = Astro.props;
+let h1Used = !firstHeadingIsH1;
+
+function classes(block: MirrorBlock): string {
+  const names = ["m-block", `m-${block.type}`];
+  if (block.variant !== null) {
+    names.push(`m-${block.type}--${block.variant}`);
+  }
+  return names.join(" ");
+}
+
+function headingTag(block: MirrorBlock): "h1" | "h2" {
+  if (block.type === "hero" && !h1Used) {
+    h1Used = true;
+    return "h1";
+  }
+  return "h2";
+}
+---
+{
+  blocks.map((block) => {
+    const Heading = headingTag(block);
+    const id = block.anchor ?? undefined;
+    if (block.type === "hero") {
+      return (
+        <section class={classes(block)} id={id}>
+          {block.image !== null ? <MirrorImage image={block.image} class="m-hero-image" eager /> : null}
+          <div class="m-hero-content">
+            {block.heading !== null ? <Heading class="m-heading">{block.heading}</Heading> : null}
+            {block.subheading !== null ? <p class="m-subheading">{block.subheading}</p> : null}
+            {block.text !== "" ? <div class="m-text" set:html={renderText(block.text)} /> : null}
+          </div>
+        </section>
+      );
+    }
+    if (block.type === "quote") {
+      return (
+        <section class={classes(block)} id={id}>
+          <blockquote class="m-text" set:html={renderText(block.text)} />
+        </section>
+      );
+    }
+    if (block.type === "accordion") {
+      return (
+        <section class={classes(block)} id={id}>
+          {block.heading !== null ? <Heading class="m-heading">{block.heading}</Heading> : null}
+          <div class="m-accordion-items">
+            {block.items.map((item) => (
+              <details class="m-accordion-item">
+                <summary class="m-accordion-title">{item.title}</summary>
+                <div class="m-text" set:html={renderText(item.text)} />
+              </details>
+            ))}
+          </div>
+        </section>
+      );
+    }
+    if (block.type === "cards" || block.type === "feature-list" || block.type === "links") {
+      return (
+        <section class={classes(block)} id={id}>
+          {block.heading !== null ? <Heading class="m-heading">{block.heading}</Heading> : null}
+          {block.text !== "" ? <div class="m-text" set:html={renderText(block.text)} /> : null}
+          <ul class="m-items">
+            {block.items.map((item) => (
+              <li class="m-item">
+                {item.image !== null ? <MirrorImage image={item.image} class="m-item-image" sizes="(min-width: 60rem) 33vw, 100vw" /> : null}
+                {item.label !== null ? <span class="m-item-label">{item.label}</span> : null}
+                {item.title !== null && item.href !== null ? (
+                  <a class="m-item-title" href={item.href}>{item.title}</a>
+                ) : item.title !== null ? (
+                  <h3 class="m-item-title">{item.title}</h3>
+                ) : null}
+                {item.text !== "" ? <div class="m-text" set:html={renderText(item.text)} /> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    }
+    if (block.type === "gallery") {
+      return (
+        <section class={classes(block)} id={id}>
+          {block.heading !== null ? <Heading class="m-heading">{block.heading}</Heading> : null}
+          {block.text !== "" ? <div class="m-text" set:html={renderText(block.text)} /> : null}
+          <ul class="m-gallery-items">
+            {block.items.map((item) => (
+              <li class="m-gallery-item">
+                {item.image !== null ? <MirrorImage image={item.image} class="m-gallery-image" sizes="(min-width: 60rem) 25vw, 50vw" /> : null}
+                {item.title !== null ? <p class="m-gallery-caption">{item.title}</p> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    }
+    if (block.type === "figure") {
+      return (
+        <figure class={classes(block)} id={id}>
+          {block.image !== null ? <MirrorImage image={block.image} class="m-figure-image" /> : null}
+          {block.text !== "" ? <figcaption class="m-text" set:html={renderText(block.text)} /> : null}
+        </figure>
+      );
+    }
+    if (block.type === "contact") {
+      return (
+        <section class={classes(block)} id={id}>
+          {block.heading !== null ? <Heading class="m-heading">{block.heading}</Heading> : null}
+          {block.text !== "" ? <div class="m-text" set:html={renderText(block.text)} /> : null}
+          <ContactFacts site={site} />
+        </section>
+      );
+    }
+    if (block.type === "map-link") {
+      const item = block.items[0];
+      return (
+        <section class={classes(block)} id={id}>
+          {block.heading !== null ? <Heading class="m-heading">{block.heading}</Heading> : null}
+          {item !== undefined && item.href !== null ? (
+            <a class="m-map-link-anchor" href={item.href}>{item.title ?? ui.map}</a>
+          ) : null}
+        </section>
+      );
+    }
+    return (
+      <section class={classes(block)} id={id}>
+        {block.heading !== null ? <Heading class="m-heading">{block.heading}</Heading> : null}
+        {block.subheading !== null ? <p class="m-subheading">{block.subheading}</p> : null}
+        {block.image !== null ? <MirrorImage image={block.image} class="m-prose-image" /> : null}
+        {block.text !== "" ? <div class="m-text" set:html={renderText(block.text)} /> : null}
+      </section>
+    );
+  })
+}

@@ -1,0 +1,12 @@
+---
+import { getSiteContext } from "@core/content/load.ts";
+import MirrorLayout from "../layouts/MirrorLayout.astro";
+import { ui } from "../i18n/cs.ts";
+
+const site = await getSiteContext();
+---
+<MirrorLayout site={site} title={ui.notFoundTitle} description={ui.notFoundText} noindex layout="page">
+  <h1 class="m-page-title">{ui.notFoundTitle}</h1>
+  <p>{ui.notFoundText}</p>
+  <p><a href="/">{ui.home}</a></p>
+</MirrorLayout>
